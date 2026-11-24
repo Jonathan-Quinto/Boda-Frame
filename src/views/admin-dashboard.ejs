@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel · Joseline & Carlos</title>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+<div class="site">
+
+  <nav class="nav">
+    <div class="nav-inner">
+      <span class="nav-mono">Panel · J &amp; C</span>
+      <form method="POST" action="/admin/logout">
+        <button type="submit" class="btn btn-ghost" style="padding:8px 16px; font-size:12.5px;">Salir</button>
+      </form>
+    </div>
+  </nav>
+
+  <div class="admin-wrap">
+
+    <!-- ============ LINK GENERAL ============ -->
+    <div class="admin-card registro-box">
+      <p class="admin-card-title">Link de la invitación</p>
+      <p class="registro-ayuda">Este es el link que se manda por WhatsApp. Cada persona abre la invitación, responde y pone su nombre y su correo, y aparece abajo en la lista. Si vuelve a abrir el link desde el mismo celular, ve su agradecimiento con el lugar, la fecha y la hora.</p>
+      <div class="registro-link">
+        <code><%= linkGeneral %></code>
+        <button type="button" class="link-copy" data-link="<%= linkGeneral %>">Copiar link</button>
+      </div>
+    </div>
+
+    <% if (porAprobar.length > 0) { %>
+      <div class="admin-card pendientes-box" id="por-aprobar">
+        <p class="admin-card-title">Por aprobar (<%= porAprobar.length %>)</p>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr><th>Nombre</th><th>Correo</th><th>Celular</th><th>Se registró</th><th></th></tr>
+            </thead>
+            <tbody>
+              <% porAprobar.forEach(function(p){ %>
+                <tr data-id="<%= p.id %>">
+                  <td><%= p.nombre %></td>
+                  <td><%= p.email %></td>
+                  <td><% if (p.telefono) { %><a href="https://wa.me/<%= String(p.telefono).replace(/\D/g,'').replace(/^(\d{8})$/, '507$1') %>" target="_blank" rel="noopener"><%= p.telefono %></a><% } else { %>—<% } %></td>
+                  <td><%= p.registrado_en ? new Date(p.registrado_en).toLocaleDateString('es-ES', { timeZone: 'America/Panama', day: '2-digit', month: 'short' }) : '—' %></td>
+                  <td class="acciones">
+                    <button type="button" class="btn-aprobar" data-id="<%= p.id %>">Aprobar</button>
+                    <button type="button" class="btn-descartar" data-id="<%= p.id %>">Descartar</button>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <% } %>
+
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-num"><%= conteo.confirmado %></div>
+        <div class="stat-label">Confirmados</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num"><%= conteo.pendiente %></div>
+        <div class="stat-label">Pendientes</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num"><%= conteo.rechazado %></div>
+        <div class="stat-label">No asistirán</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num"><%= totalAsistentes %></div>
+        <div class="stat-label">Personas que vienen</div>
+        <div class="stat-label" style="margin-top:6px; opacity:.75;">De <%= capacidadMaxima %> invitados</div>
+      </div>
+    </div>
+
+    <% if (alergias.length > 0) { %>
+      <div class="admin-card" style="margin-bottom:28px;">
+        <p class="admin-card-title">Alergias / restricciones reportadas</p>
+        <ul style="margin:0; padding-left:18px; font-size:13.5px; color:var(--ink-soft);">
+          <% alergias.forEach(function(a){ %>
+            <li><%= a.texto %> <span style="color:var(--ink-soft);">(<%= a.veces %>)</span></li>
+          <% }) %>
+        </ul>
+      </div>
+    <% } %>
+
+    <div class="admin-toolbar">
+      <input type="text" id="buscador" placeholder="Buscar por nombre o correo…" class="admin-search">
+      <div class="admin-filters" id="filtros">
+        <button type="button" class="chip is-active" data-filtro="todos">Todos</button>
+        <button type="button" class="chip" data-filtro="confirmado">Confirmados</button>
+        <button type="button" class="chip" data-filtro="pendiente">Pendientes</button>
+        <button type="button" class="chip" data-filtro="rechazado">No asisten</button>
+      </div>
+      <a href="/admin/exportar.csv" class="btn btn-primary" style="padding:10px 18px; font-size:13px;">Exportar CSV</a>
+    </div>
+
+    <% if (correosInvalidos > 0) { %>
+      <p class="aviso-invalidos"><b><%= correosInvalidos %></b> <%= correosInvalidos === 1 ? 'correo rebotó' : 'correos rebotaron' %> (no existen o no reciben correos). A esas personas no se les mandan recordatorios hasta que corrijas el correo. Búscalas con la etiqueta <b>Correo inválido</b>.</p>
+    <% } %>
+    <div class="admin-table-wrap">
+      <table class="admin-table" id="tabla-invitados">
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Correo</th>
+            <th>Estado</th>
+            <th>Alergias</th>
+            <th>Canción</th>
+            <th>Mensaje</th>
+            <th>Link</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% invitados.forEach(function(inv){ %>
+            <tr data-estado="<%= inv.estado %>" data-nombre="<%= inv.nombre.toLowerCase() %> <%= inv.email.toLowerCase() %>" data-id="<%= inv.id %>">
+              <td><%= inv.nombre %></td>
+              <td><%= inv.email %>
+                <% if (inv.correo_invalido_en) { %>
+                  <br><span class="badge badge-invalido" title="<%= inv.correo_error || '' %>">Correo inválido</span>
+                  <br><button type="button" class="link-corregir" data-id="<%= inv.id %>" data-email="<%= inv.email %>">Corregir correo</button>
+                <% } %>
+              </td>
+              <td><span class="badge badge-<%= inv.estado %>"><%= inv.estado %></span></td>
+              <td><%= inv.alergias || '—' %></td>
+              <td><%= inv.cancion || '—' %></td>
+              <td><%= inv.mensaje || '—' %></td>
+              <td><button type="button" class="link-copy" data-link="<%= inv.link %>">Copiar link</button></td>
+              <td><button type="button" class="link-reenviar" data-id="<%= inv.id %>">Reenviar</button></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<script src="/admin.js"></script>
+</body>
+</html>

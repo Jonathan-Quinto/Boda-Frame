@@ -1,0 +1,14 @@
+<%- include('partials/head', { titulo: 'Invitación no encontrada · ' + evento.pareja }) %>
+<body>
+<main class="perdido">
+  <div>
+    <img class="sello-mini-img" src="/img/sello-dorado.png" alt="" width="84" height="81">
+    <h1>No encontramos <em>esta invitación</em></h1>
+    <p>Puede que el enlace se haya cortado al copiarlo. Ábrelo de nuevo desde el correo que te llegó, completo.</p>
+    <% if (typeof contacto !== 'undefined' && contacto) { %>
+      <a class="link-wa" href="https://wa.me/<%= contacto %>" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>
+    <% } %>
+  </div>
+</main>
+</body>
+</html>

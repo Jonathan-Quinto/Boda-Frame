@@ -1,0 +1,60 @@
+name: Recordatorios diarios
+
+# Corre todos los días. El propio endpoint decide a quién le toca recordatorio
+# (nadie recibe el mismo recordatorio dos veces), así que no pasa nada si
+# corre de más o si lo vuelves a correr a mano. También manda las invitaciones
+# que no alcanzaron a salir el día del envío por el tope diario de correos.
+#
+# Secrets que necesitas en el repo (Settings → Secrets and variables → Actions):
+#   ADMIN_URL_RECORDATORIOS       → ej. https://tu-app.onrender.com/admin/enviar-recordatorios
+#   ADMIN_URL_RECORDATORIO_FINAL  → ej. https://tu-app.onrender.com/admin/enviar-recordatorio-final
+#   ADMIN_KEY                     → el mismo valor que en el hosting
+#
+# Si algo falla, el workflow sale en ROJO y GitHub te avisa por correo.
+# OJO: en repos públicos GitHub apaga los cron tras 60 días sin actividad. Usa un repo
+# PRIVADO, o entra a la pestaña Actions de vez en cuando para confirmar que sigue activo.
+
+on:
+  schedule:
+    - cron: "0 13 * * *" # todos los días a las 8:00 a.m. hora de Panamá (13:00 UTC)
+  workflow_dispatch: {}
+
+permissions: {}
+
+jobs:
+  recordatorios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      KEY: ${{ secrets.ADMIN_KEY }}
+    steps:
+      - name: Revisar que los secrets existan
+        env:
+          URL1: ${{ secrets.ADMIN_URL_RECORDATORIOS }}
+          URL2: ${{ secrets.ADMIN_URL_RECORDATORIO_FINAL }}
+        run: |
+          if [ -z "$URL1" ] || [ -z "$URL2" ] || [ -z "$KEY" ]; then
+            echo "::error::Faltan secrets: ADMIN_URL_RECORDATORIOS, ADMIN_URL_RECORDATORIO_FINAL o ADMIN_KEY."
+            exit 1
+          fi
+
+      - name: Recordatorio a quien no ha respondido
+        env:
+          URL: ${{ secrets.ADMIN_URL_RECORDATORIOS }}
+        run: |
+          curl -sS --fail-with-body \
+            --retry 6 --retry-delay 20 --retry-connrefused \
+            --connect-timeout 60 --max-time 600 \
+            -X POST "$URL" \
+            -H "x-admin-key: $KEY"
+
+      - name: Recordatorio final a los confirmados (la semana antes)
+        if: always() # aunque el paso anterior falle, intenta este
+        env:
+          URL: ${{ secrets.ADMIN_URL_RECORDATORIO_FINAL }}
+        run: |
+          curl -sS --fail-with-body \
+            --retry 6 --retry-delay 20 --retry-connrefused \
+            --connect-timeout 60 --max-time 600 \
+            -X POST "$URL" \
+            -H "x-admin-key: $KEY"

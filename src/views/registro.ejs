@@ -1,0 +1,94 @@
+<%
+  const corto = (datos.nombre || '').split(' ')[0];
+  const err = (campo) => errores && errores[campo] ? `<span class="error-campo" id="err-${campo}">${errores[campo]}</span>` : '';
+%>
+<%- include('partials/head', { titulo: 'Guarda la fecha · ' + evento.pareja, descripcion: 'Déjanos tus datos para recibir la invitación.' }) %>
+<body>
+<main class="registro">
+  <div class="flores flores-a" aria-hidden="true"></div>
+  <div class="flores flores-b" aria-hidden="true"></div>
+
+  <div class="registro-card">
+    <img class="sello-mini-img registro-sello" src="/img/sello-dorado.png" alt="" width="84" height="81">
+
+    <% if (estado === 'listo') { %>
+      <span class="label registro-kicker">¡Listo!</span>
+      <h1 class="registro-titulo"><%= corto ? 'Gracias, ' : 'Gracias' %><em><%= corto %></em></h1>
+      <p class="registro-texto">
+        Ya tenemos tus datos. Muy pronto te llegará la invitación a
+        <% if (datos.email) { %><b><%= datos.email %></b><% } else { %>tu correo<% } %>.
+      </p>
+      <p class="registro-nota">Si no la ves en tu bandeja, revisa también <b>Promociones</b> o <b>Spam</b>.</p>
+    <% } else { %>
+      <span class="label registro-kicker">Guarda la fecha</span>
+      <h1 class="registro-titulo"><%= evento.novia %> <span class="et">&amp;</span> <%= evento.novio %></h1>
+      <p class="registro-fecha label"><%= evento.diaSemana %> <%= evento.fechaLarga %> · <%= evento.ciudad %></p>
+      <p class="registro-texto">Nos casamos y queremos enviarte la invitación. Déjanos tus datos y te llegará a tu correo.</p>
+
+      <form method="POST" action="/registro/<%= codigo %>" class="registro-form" id="registro-form" novalidate>
+        <div class="registro-fila">
+          <div class="campo">
+            <label class="label" for="nombre">Nombre</label>
+            <input type="text" id="nombre" name="nombre" autocomplete="given-name" maxlength="80" required value="<%= datos.nombre || '' %>" <%- errores.nombre ? 'aria-invalid="true" aria-describedby="err-nombre"' : '' %>>
+            <%- err('nombre') %>
+          </div>
+          <div class="campo">
+            <label class="label" for="apellido">Apellido</label>
+            <input type="text" id="apellido" name="apellido" autocomplete="family-name" maxlength="80" required value="<%= datos.apellido || '' %>" <%- errores.apellido ? 'aria-invalid="true" aria-describedby="err-apellido"' : '' %>>
+            <%- err('apellido') %>
+          </div>
+        </div>
+        <div class="campo">
+          <label class="label" for="email">Correo electrónico</label>
+          <input type="email" id="email" name="email" autocomplete="email" inputmode="email" maxlength="160" required placeholder="tucorreo@ejemplo.com" value="<%= datos.email || '' %>" <%- errores.email ? 'aria-invalid="true" aria-describedby="err-email"' : '' %>>
+          <%- err('email') %>
+          <% if (datos.sugerencia) { %>
+            <button type="button" class="sugerencia-correo" data-correo="<%= datos.sugerencia %>">Sí, usar <b><%= datos.sugerencia %></b></button>
+          <% } %>
+        </div>
+        <div class="campo">
+          <label class="label" for="email2">Repite tu correo</label>
+          <input type="email" id="email2" name="email2" autocomplete="email" inputmode="email" maxlength="160" required placeholder="tucorreo@ejemplo.com" value="<%= datos.email2 || '' %>" <%- errores.email2 ? 'aria-invalid="true" aria-describedby="err-email2"' : '' %>>
+          <%- err('email2') %>
+        </div>
+        <div class="campo">
+          <label class="label" for="telefono">Celular <span class="opcional">(opcional)</span></label>
+          <input type="tel" id="telefono" name="telefono" autocomplete="tel" inputmode="tel" maxlength="30" placeholder="6000-0000" value="<%= datos.telefono || '' %>" <%- errores.telefono ? 'aria-invalid="true" aria-describedby="err-telefono"' : '' %>>
+          <%- err('telefono') %>
+        </div>
+
+        <%# Campo trampa para bots: las personas no lo ven %>
+        <div class="trampa" aria-hidden="true">
+          <label for="sitio_web">No llenar</label>
+          <input type="text" id="sitio_web" name="sitio_web" tabindex="-1" autocomplete="off">
+        </div>
+
+        <button type="submit" class="btn-sig registro-btn">Quiero recibir mi invitación</button>
+        <p class="registro-privacidad">Solo usaremos tus datos para enviarte la invitación y avisos de la boda.</p>
+      </form>
+    <% } %>
+  </div>
+</main>
+<script>
+  // Evita enviar dos veces con internet lento
+  (function () {
+    var f = document.getElementById('registro-form');
+    if (!f) return;
+    // "¿Quisiste decir ...@gmail.com?": un toque corrige los dos campos
+    var sug = f.querySelector('.sugerencia-correo');
+    if (sug) sug.addEventListener('click', function () {
+      f.email.value = f.email2.value = sug.getAttribute('data-correo');
+      sug.remove();
+      var e = document.getElementById('err-email'); if (e) e.remove();
+      f.email.removeAttribute('aria-invalid');
+    });
+    f.addEventListener('submit', function () {
+      var b = f.querySelector('button[type="submit"]');
+      b.disabled = true;
+      b.textContent = 'Enviando…';
+      window.addEventListener('pageshow', function () { b.disabled = false; b.textContent = 'Quiero recibir mi invitación'; }, { once: true });
+    });
+  })();
+</script>
+</body>
+</html>

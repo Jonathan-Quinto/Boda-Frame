@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es" class="no-js">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title><%= titulo %></title>
+<meta name="description" content="<%= evento.pareja %> se casan · <%= evento.diaSemana %> <%= evento.fechaLarga %> · <%= evento.ciudad %>">
+<%# Invitaciones privadas: que ningún buscador las indexe %>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#4A5530">
+<%# Vista previa bonita cuando alguien comparte el enlace por WhatsApp %>
+<meta property="og:type" content="website">
+<meta property="og:title" content="<%= evento.pareja %> · Nos casamos">
+<meta property="og:site_name" content="<%= evento.pareja %>">
+<meta property="og:locale" content="es_PA">
+<meta property="og:description" content="<%= evento.diaSemana %> <%= evento.fechaLarga %> · <%= evento.ciudad %>. <%= typeof descripcion !== 'undefined' ? descripcion : 'Tu invitación personal te espera.' %>">
+<% if (typeof baseUrl !== 'undefined' && baseUrl) { %>
+<meta property="og:image" content="<%= baseUrl %>/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Invitación a la boda de <%= evento.pareja %>">
+<% } %>
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%237A2E2E'/%3E%3Ctext x='32' y='41' font-family='Georgia,serif' font-style='italic' font-size='22' fill='%23EACD95' text-anchor='middle'%3EJ%26amp;C%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Forum&family=Great+Vibes&family=Montserrat:wght@400;500&display=swap">
+<link rel="stylesheet" href="/boda.css">
+<script>document.documentElement.className = 'js';</script>
+</head>

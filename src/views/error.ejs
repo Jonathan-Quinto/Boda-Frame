@@ -1,0 +1,17 @@
+<%- include('partials/head', { titulo: titulo + ' · ' + evento.pareja }) %>
+<body>
+<main class="perdido">
+  <div>
+    <img class="sello-mini-img" src="/img/sello-dorado.png" alt="" width="84" height="81">
+    <h1><%= titulo %></h1>
+    <p><%= mensaje %></p>
+    <% if (volver) { %>
+      <a class="btn-sig" href="<%= volver %>">Volver a mi invitación</a>
+    <% } %>
+    <% if (typeof contacto !== 'undefined' && contacto) { %>
+      <a class="link-wa" href="https://wa.me/<%= contacto %>" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>
+    <% } %>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,14 @@
+node_modules/
+# Cualquier archivo de configuración con claves (.env, .env.respaldo, .env.produccion...)
+.env*
+!.env.example
+*.log
+respaldos/
+# Fotos originales del fotógrafo (pesadas y privadas): el sitio usa las versiones
+# optimizadas de public/img. Se guardan aparte, no en GitHub.
+fotos-novios-pcloud/
+fotos-originales/
+# Configuración local de herramientas
+.mcp.json
+*.csv
+!invitados.ejemplo.csv

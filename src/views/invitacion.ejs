@@ -1,0 +1,298 @@
+<%
+  // general = link único para todos (por WhatsApp): la persona pone sus datos en el último paso
+  const esGeneral = typeof general !== 'undefined' && general;
+  const d = (typeof datos !== 'undefined' && datos) || {};
+  const errs = (typeof errores !== 'undefined' && errores) || {};
+  const avisoForm = (typeof aviso !== 'undefined' && aviso) || null;
+  const errCampo = (c) => errs[c] ? `<span class="error-campo" id="err-${c}">${errs[c]}</span>` : '';
+  const invalido = (c) => errs[c] ? `aria-invalid="true" aria-describedby="err-${c}"` : '';
+  const corto = (invitado.nombre || '').trim().split(/\s+/)[0] || (esGeneral ? '' : 'querido invitado');
+  const yaRespondio = !esGeneral && invitado.estado && invitado.estado !== 'pendiente';
+  const confirmado = invitado.estado === 'confirmado';
+  const rechazado = invitado.estado === 'rechazado';
+  const flecha = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg>';
+  const flechaMapa = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"></path></svg>';
+%>
+<%- include('partials/head', { titulo: esGeneral ? evento.pareja + ' · Nos casamos' : evento.pareja + ' · Invitación para ' + invitado.nombre }) %>
+<body>
+
+<!-- ============ SOBRE ============ -->
+<div class="sobre-overlay" id="sobre-overlay" role="dialog" aria-modal="true" aria-label="Tu invitación, todavía en el sobre">
+  <div class="flores flores-a" aria-hidden="true"></div>
+  <div class="flores flores-b" aria-hidden="true"></div>
+  <div class="sobre-escena" id="sobre-escena">
+    <div class="sobre-intro" id="sobre-intro">
+      <span class="label">Una invitación para</span>
+      <div class="para"><%= esGeneral ? 'ti' : invitado.nombre %></div>
+    </div>
+    <div class="sobre-wrap">
+      <div class="sobre">
+        <div class="sobre-back"></div>
+        <div class="carta" id="carta">
+          <span class="c-fecha">NOS CASAMOS</span>
+          <span class="c-nombres"><%= evento.novia %> <span class="et">&amp;</span> <%= evento.novio %></span>
+          <span class="c-fecha"><%= evento.fechaCorta %></span>
+        </div>
+        <div class="sobre-front"></div>
+        <div class="sobre-flap" id="sobre-flap">
+          <div class="flap-cara flap-fuera"></div>
+          <div class="flap-cara flap-dentro"></div>
+        </div>
+        <span class="cinta-v cinta-arr" aria-hidden="true"></span>
+        <span class="cinta-v cinta-aba" aria-hidden="true"></span>
+        <button type="button" class="sello" id="sello" aria-label="Romper el sello y abrir la invitación">
+          <span class="sello-pulso" aria-hidden="true"></span>
+          <%# Sello de lacre real (public/img/sello-dorado.png), en dos mitades para que se "parta" al abrir %>
+          <span class="sello-mitad izq" aria-hidden="true"><img src="/img/sello-dorado.png" alt="" width="300" height="288" fetchpriority="high"></span>
+          <span class="sello-mitad der" aria-hidden="true"><img src="/img/sello-dorado.png" alt="" width="300" height="288"></span>
+        </button>
+      </div>
+    </div>
+    <div class="sobre-hint" id="sobre-hint">Toca el sello para abrir</div>
+  </div>
+</div>
+
+<!-- ============ NAV ============ -->
+<nav class="nav" id="nav" aria-label="Secciones">
+  <div class="wrap nav-inner">
+    <a href="#inicio" class="nav-mono"><%= evento.novia[0] %> <span class="et">&amp;</span> <%= evento.novio[0] %></a>
+    <div class="nav-links">
+      <a href="#detalles">Detalles</a>
+      <a href="#momentos">Momentos</a>
+      <a href="#dia">El día</a>
+      <a href="#vestimenta">Vestimenta</a>
+      <a href="#rsvp" class="nav-cta"><%= yaRespondio ? 'Mi respuesta' : 'Confirmar' %></a>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="inicio">
+    <%# Foto de la sesión de compromiso (pCloud, 12/11/2026) %>
+    <div class="hero-media"><picture><source media="(max-width: 700px)" srcset="/img/hero-movil-800.jpg 800w, /img/hero-movil.jpg 1200w" sizes="100vw" width="1200" height="1800"><img id="hero-img" src="/img/hero.jpg" srcset="/img/hero-800.jpg 800w, /img/hero.jpg 1600w" sizes="100vw" width="1600" height="1067" alt="<%= evento.novia %> y <%= evento.novio %>"></picture></div>
+    <div class="hero-shade"></div>
+    <div class="wrap hero-content">
+      <span class="label hero-eyebrow" id="hero-eyebrow">Nos casamos</span>
+      <h1 class="hero-names" id="hero-names" aria-label="<%= evento.novia %> y <%= evento.novio %>">
+        <span class="linea linea-1"><%= evento.novia %></span>
+        <span class="linea linea-2"><span class="amp">&amp;</span><%= evento.novio %></span>
+      </h1>
+      <div class="hero-meta" id="hero-meta">
+        <div><span class="label m-k">Fecha</span><span class="m-v"><%= evento.diaSemana %> <%= evento.fechaLarga %></span></div>
+        <div><span class="label m-k">Lugar</span><span class="m-v"><%= evento.ciudad %></span></div>
+        <div class="scroll-cue"><span class="label">Desliza</span><span class="barra"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CARTA ============ -->
+  <section class="intro wrap">
+    <div class="intro-grid">
+      <div>
+        <span class="label"><%= corto ? 'Querida/o ' + corto + ',' : 'Querida familia y amigos,' %></span>
+        <p class="intro-texto" id="intro-texto">Hay días que se esperan toda una vida. El nuestro llega el <em><%= evento.fechaLarga.replace(/ de \d{4}$/, '') %></em>, y no se sentiría completo sin las personas que nos trajeron hasta aquí. Por eso esta invitación lleva tu nombre.</p>
+        <p class="intro-firma">Con cariño, <%= evento.novia %> y <%= evento.novio %></p>
+      </div>
+      <div>
+        <div class="marco"><img class="parallax-img" src="/img/manos.jpg" srcset="/img/manos-800.jpg 800w, /img/manos.jpg 1200w" sizes="(max-width: 800px) 92vw, 45vw" width="1200" height="1500" alt="Las manos de los novios, con el anillo de compromiso" loading="lazy"></div>
+        <p class="marco-nota">Nuestra historia completa llega muy pronto.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CUENTA REGRESIVA ============ -->
+  <section class="cuenta" aria-label="Cuenta regresiva">
+    <div class="wrap">
+      <div class="cuenta-head">
+        <h2>Falta <em>poquito</em></h2>
+        <span class="label">Hasta el <%= evento.fechaCorta %></span>
+      </div>
+      <div class="cuenta-grid">
+        <div class="cd-unit"><div class="cd-num" id="cd-d"><span>000</span></div><div class="label cd-lbl">Días</div></div>
+        <div class="cd-unit"><div class="cd-num" id="cd-h"><span>00</span></div><div class="label cd-lbl">Horas</div></div>
+        <div class="cd-unit"><div class="cd-num" id="cd-m"><span>00</span></div><div class="label cd-lbl">Minutos</div></div>
+        <div class="cd-unit"><div class="cd-num" id="cd-s"><span>00</span></div><div class="label cd-lbl">Segundos</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DETALLES ============ -->
+  <section class="detalles wrap" id="detalles">
+    <div class="sec-head">
+      <span class="label">El gran día</span>
+      <h2 class="reveal-titulo">Dónde y <em>cuándo</em></h2>
+    </div>
+    <%- include('partials/lugares', { flechaMapa }) %>
+    <figure class="foto-ancha" id="foto-ancha">
+      <img class="parallax-img" src="/img/mesa.jpg" srcset="/img/mesa-800.jpg 800w, /img/mesa.jpg 1200w" sizes="100vw" width="1200" height="800" alt="Mesa de la recepción decorada con flores" loading="lazy">
+    </figure>
+  </section>
+
+  <!-- ============ GALERÍA ============ -->
+  <section class="galeria" id="momentos">
+    <div class="galeria-inner">
+      <div class="wrap galeria-head" style="width:100%;">
+        <h2>Nuestros <em>momentos</em></h2>
+        <p>Un adelanto de lo que viene. Muy pronto, las fotos de nuestra sesión.</p>
+      </div>
+      <div class="galeria-scroller" tabindex="0" role="region" aria-label="Galería de fotos (desliza para ver más)">
+        <%# Fotos de la sesión de compromiso (v = vertical 2:3, h = horizontal 3:2) %>
+        <div class="galeria-track" id="galeria-track">
+          <figure class="v"><img src="/img/g1.jpg" srcset="/img/g1-800.jpg 800w, /img/g1.jpg 1200w" sizes="(max-width: 800px) 75vw, 35vw" width="1200" height="1800" alt="Los novios bailando sobre el césped junto al lago" loading="lazy"><span>El sí</span></figure>
+          <figure class="h"><img src="/img/g4.jpg" srcset="/img/g4-800.jpg 800w, /img/g4.jpg 1200w" sizes="(max-width: 800px) 75vw, 35vw" width="1200" height="800" alt="Los novios tomados de la mano junto al lago" loading="lazy"></figure>
+          <figure class="v"><img src="/img/g2.jpg" srcset="/img/g2-800.jpg 800w, /img/g2.jpg 1200w" sizes="(max-width: 800px) 75vw, 35vw" width="1200" height="1800" alt="Los novios abrazados al atardecer" loading="lazy"><span>Juntos</span></figure>
+          <figure class="v"><img src="/img/g3.jpg" srcset="/img/g3-800.jpg 800w, /img/g3.jpg 1200w" sizes="(max-width: 800px) 75vw, 35vw" width="1200" height="1800" alt="Los novios tomados de la mano, mirándose junto al lago" loading="lazy"></figure>
+          <figure class="h"><img src="/img/g5.jpg" srcset="/img/g5-800.jpg 800w, /img/g5.jpg 1200w" sizes="(max-width: 800px) 75vw, 35vw" width="1200" height="800" alt="Los novios de la mano frente al lago" loading="lazy"><span>Para siempre</span></figure>
+          <div class="galeria-fin">Y el mejor momento lo vamos a vivir contigo.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ITINERARIO ============ -->
+  <section class="dia wrap" id="dia">
+    <div class="dia-grid">
+      <div class="dia-sticky">
+        <span class="label">El itinerario</span>
+        <h2>Así será <em>la noche</em></h2>
+        <p>Las horas exactas las confirmamos muy pronto. Te avisamos por correo apenas estén.</p>
+      </div>
+      <div class="itin" id="itin">
+        <span class="itin-linea" aria-hidden="true"><i id="itin-fill"></i></span>
+        <ol>
+          <% evento.itinerario.forEach(function (p) { %>
+          <li><span class="label hora"><%= p.horaTexto %></span><h3><%= p.titulo %></h3><p><%= p.texto %></p></li>
+          <% }) %>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <%- include('partials/vestimenta') %>
+
+  <!-- ============ FAQ ============ -->
+  <section class="faq wrap">
+    <div class="sec-head">
+      <span class="label">Por si te lo preguntas</span>
+      <h2>Preguntas <em>frecuentes</em></h2>
+    </div>
+    <div class="faq-list">
+      <% evento.preguntas.forEach(function (q) { %>
+      <details><summary><%= q.pregunta %><span class="mas" aria-hidden="true"></span></summary><p><%= q.respuesta %></p></details>
+      <% }) %>
+    </div>
+  </section>
+
+  <!-- ============ RSVP ============ -->
+  <section class="rsvp" id="rsvp">
+    <div class="wrap rsvp-grid">
+      <div class="rsvp-intro">
+        <span class="label">R.S.V.P.</span>
+        <h2>¿Nos <em class="nowrap">acompañas?</em></h2>
+        <% if (esGeneral) { %>
+          <p>Te toma menos de un minuto. Al final te pedimos tu nombre y tu correo para mandarte los recordatorios y agregar la boda a tu calendario.</p>
+        <% } else { %>
+          <p>Este enlace es solo tuyo, <%= corto %>. Te toma menos de un minuto, y si algo cambia puedes volver y actualizar tu respuesta.</p>
+        <% } %>
+        <% if (yaRespondio) { %>
+          <div class="aviso">Ya nos habías dicho que <b><%= confirmado ? 'sí vienes' : 'no podrás venir' %></b>. Si algo cambió, actualiza tu respuesta aquí.</div>
+        <% } %>
+        <div class="limite"><span class="label">Responde antes del</span><span><%= evento.responderAntes %></span></div>
+        <% if (contacto) { %>
+          <div><a class="link-wa" href="https://wa.me/<%= contacto %>" target="_blank" rel="noopener">¿Dudas? Escríbenos por WhatsApp</a></div>
+        <% } %>
+      </div>
+
+      <div class="rsvp-card" id="rsvp-card">
+        <div class="rsvp-top">
+          <span class="label" id="paso-lbl" aria-live="polite">Paso 1 de 3</span>
+          <div class="progreso"><i id="progreso"></i></div>
+        </div>
+
+        <form class="pasos" id="rsvp-form" method="POST" action="<%= esGeneral ? '/#rsvp' : '/invitacion/' + token %>" <%- (typeof pasoInicial !== 'undefined' && pasoInicial) ? 'data-paso-inicial="' + pasoInicial + '"' : '' %>>
+          <% if (cerrado) { %><p class="aviso">La boda ya pasó: las respuestas están cerradas.</p><% } %>
+          <div class="paso" data-paso="asistencia">
+            <% if (corto) { %>
+              <h3 tabindex="-1">¿Estarás con nosotros, <em><%= corto %></em>?</h3>
+            <% } else { %>
+              <h3 tabindex="-1">¿Estarás con <em>nosotros</em>?</h3>
+            <% } %>
+            <p class="sub"><%= evento.diaSemana %> <%= evento.fechaLarga %> · <%= evento.ciudad %></p>
+            <fieldset class="opciones">
+              <legend class="sr-only">¿Asistirás?</legend>
+              <label class="opcion"><input type="radio" name="asistencia" value="si" required <%= confirmado ? 'checked' : '' %>><span class="o-ico">Sí</span><span class="o-t">Ahí estaré</span><span class="o-s">No me lo pierdo</span></label>
+              <label class="opcion"><input type="radio" name="asistencia" value="no" required <%= rechazado ? 'checked' : '' %>><span class="o-ico">No</span><span class="o-t">No podré ir</span><span class="o-s">Pero los celebro de lejos</span></label>
+            </fieldset>
+            <p class="error-paso" id="error-asistencia" role="alert" hidden>Elige "Sí" o "No" para continuar.</p>
+            <div class="paso-nav" data-js-only id="nav-paso-1" <%= yaRespondio ? '' : 'hidden' %>><span></span><button type="button" class="btn-sig" data-sig>Siguiente <%- flecha %></button></div>
+          </div>
+
+
+          <div class="paso" data-paso="alergias">
+            <h3 tabindex="-1">¿Alguna alergia o <em>restricción</em>?</h3>
+            <p class="sub">Así el menú queda perfecto para ti.</p>
+            <div class="chips" id="chips" role="group" aria-label="Opciones rápidas de alergias">
+              <button type="button" class="chip" data-chip="Ninguna" aria-pressed="false">Ninguna</button>
+              <button type="button" class="chip" data-chip="Vegetariano" aria-pressed="false">Vegetariano</button>
+              <button type="button" class="chip" data-chip="Sin gluten" aria-pressed="false">Sin gluten</button>
+              <button type="button" class="chip" data-chip="Mariscos" aria-pressed="false">Mariscos</button>
+              <button type="button" class="chip" data-chip="Lácteos" aria-pressed="false">Lácteos</button>
+            </div>
+            <div class="campo"><label class="label" for="alergias">Alergias o restricciones</label><input type="text" id="alergias" name="alergias" maxlength="300" placeholder="Ej. alérgica al maní" autocomplete="off" value="<%= invitado.alergias || '' %>"></div>
+            <div class="paso-nav" data-js-only><button type="button" class="btn-atras" data-atras>← Atrás</button><button type="button" class="btn-sig" data-sig>Siguiente <%- flecha %></button></div>
+          </div>
+
+          <div class="paso" data-paso="final">
+            <h3 tabindex="-1" id="final-titulo">Un último <em>detalle</em></h3>
+            <div class="campo" id="campo-cancion"><label class="label" for="cancion">La canción que no puede faltar</label><input type="text" id="cancion" name="cancion" maxlength="200" placeholder="Canción y artista" autocomplete="off" value="<%= invitado.cancion || '' %>"></div>
+            <div class="campo"><label class="label" for="mensaje">Un mensaje para los novios (opcional)</label><textarea id="mensaje" name="mensaje" rows="3" maxlength="1000" placeholder="Escríbeles algo bonito…"><%= invitado.mensaje || '' %></textarea></div>
+            <% if (esGeneral) { %>
+              <div class="tus-datos">
+                <p class="tus-datos-titulo label">Tus datos</p>
+                <% if (avisoForm) { %><p class="aviso" role="alert"><%= avisoForm %></p><% } %>
+                <% if (errs.asistencia) { %><p class="error-campo" role="alert">Vuelve al primer paso y elige "Sí" o "No".</p><% } %>
+                <div class="registro-fila">
+                  <div class="campo">
+                    <label class="label" for="nombre">Nombre</label>
+                    <input type="text" id="nombre" name="nombre" autocomplete="given-name" maxlength="80" required value="<%= d.nombre || '' %>" <%- invalido('nombre') %>>
+                    <%- errCampo('nombre') %>
+                  </div>
+                  <div class="campo">
+                    <label class="label" for="apellido">Apellido</label>
+                    <input type="text" id="apellido" name="apellido" autocomplete="family-name" maxlength="80" required value="<%= d.apellido || '' %>" <%- invalido('apellido') %>>
+                    <%- errCampo('apellido') %>
+                  </div>
+                </div>
+                <div class="campo">
+                  <label class="label" for="email">Correo electrónico</label>
+                  <input type="email" id="email" name="email" autocomplete="email" inputmode="email" maxlength="160" required placeholder="tucorreo@ejemplo.com" value="<%= d.email || '' %>" <%- invalido('email') %>>
+                  <%- errCampo('email') %>
+                  <% if (d.sugerencia) { %>
+                    <button type="button" class="sugerencia-correo" data-correo="<%= d.sugerencia %>">Sí, usar <b><%= d.sugerencia %></b></button>
+                  <% } %>
+                </div>
+                <div class="campo">
+                  <label class="label" for="email2">Repite tu correo</label>
+                  <input type="email" id="email2" name="email2" autocomplete="email" inputmode="email" maxlength="160" required placeholder="tucorreo@ejemplo.com" value="<%= d.email2 || '' %>" <%- invalido('email2') %>>
+                  <%- errCampo('email2') %>
+                </div>
+                <p class="registro-privacidad">Solo usaremos tu correo para recordatorios de la boda.</p>
+                <%# Campo trampa para bots: las personas no lo ven %>
+                <div class="trampa" aria-hidden="true">
+                  <label for="sitio_web">No llenar</label>
+                  <input type="text" id="sitio_web" name="sitio_web" tabindex="-1" autocomplete="off">
+                </div>
+              </div>
+            <% } %>
+            <div class="paso-nav"><button type="button" class="btn-atras" data-atras data-js-only>← Atrás</button><button type="submit" class="btn-sig" id="btn-enviar" <%= cerrado ? "disabled" : "" %>><%= yaRespondio ? 'Actualizar respuesta' : 'Enviar respuesta' %> <%- flecha %></button></div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<%- include('partials/pie', { contacto }) %>
+</body>
+</html>

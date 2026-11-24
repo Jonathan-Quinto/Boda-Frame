@@ -1,0 +1,9 @@
+<%# Ceremonia y recepción: los datos salen de evento.config.js %>
+<% [['I.', 'La ceremonia', evento.ceremonia], ['II.', 'La recepción', evento.recepcion]].forEach(function (l) { %>
+    <article class="lugar reveal-fila">
+      <span class="lugar-num"><%= l[0] %></span>
+      <div><span class="label lugar-que"><%= l[1] %></span><h3><%= l[2].nombre %></h3></div>
+      <div class="lugar-dir"><b><%= l[2].horaTexto %></b><%= l[2].direccion %></div>
+      <a class="btn-mapa" target="_blank" rel="noopener" href="<%= l[2].mapa %>">Cómo llegar <%- flechaMapa %></a>
+    </article>
+<% }) %>

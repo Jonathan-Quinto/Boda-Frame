@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel · Joseline & Carlos</title>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+<div class="site">
+  <div class="wrap centrado" style="padding-top:100px; max-width:360px;">
+    <p class="footer-mono" style="font-size:22px;">J &amp; C</p>
+    <h1 style="font-family:var(--font-display); font-weight:500; font-size:28px; margin:6px 0 26px; color:var(--ink);">Panel de administración</h1>
+
+    <% if (error) { %>
+      <p style="background:#F3D9D9; color:#7A3B3B; padding:10px 14px; border-radius:3px; font-size:13.5px; margin-bottom:18px;"><%= error %></p>
+    <% } %>
+
+    <form method="POST" action="/admin/login" style="text-align:left;">
+      <div class="field">
+        <label for="password">Clave de administrador</label>
+        <input type="password" id="password" name="password" required autofocus>
+      </div>
+      <button type="submit" class="btn-primary btn-block">Entrar</button>
+    </form>
+  </div>
+</div>
+</body>
+</html>

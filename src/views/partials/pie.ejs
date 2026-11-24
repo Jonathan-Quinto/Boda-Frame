@@ -1,0 +1,18 @@
+<footer class="pie">
+  <div class="wrap">
+    <div class="pie-mono" id="pie-mono"><%= evento.novia[0] %><span class="et">&amp;</span><%= evento.novio[0] %></div>
+    <p class="label pie-tag"><%= evento.hashtag %></p>
+    <% if (typeof contacto !== 'undefined' && contacto) { %>
+      <a class="link-wa" href="https://wa.me/<%= contacto %>" target="_blank" rel="noopener">¿Dudas? Escríbenos por WhatsApp</a>
+    <% } %>
+    <div class="pie-fin"><span><%= evento.fechaCorta %> · <%= evento.ciudad %></span><span>Hecho con cariño para <%= evento.novia %> y <%= evento.novio %></span></div>
+  </div>
+</footer>
+
+<%# Librerías de animación servidas desde el propio sitio (no dependen de un CDN externo) %>
+<script src="/vendor/gsap.min.js" defer></script>
+<script src="/vendor/ScrollTrigger.min.js" defer></script>
+<script src="/vendor/SplitText.min.js" defer></script>
+<script src="/vendor/lenis.min.js" defer></script>
+<script>window.FECHA_BODA = <%- JSON.stringify(evento.inicioIso) %>;</script>
+<script src="/boda.js" defer></script>

@@ -1,0 +1,104 @@
+<%
+  const inv = (typeof invitado !== 'undefined' && invitado) ? invitado : { nombre, estado };
+  const corto = (inv.nombre || nombre || '').trim().split(/\s+/)[0] || '';
+  const si = estado === 'confirmado';
+  const volver = (typeof token !== 'undefined' && token) ? '/invitacion/' + token + '#rsvp' : null;
+  const flechaMapa = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5"></path></svg>';
+%>
+<%- include('partials/head', { titulo: (si ? 'Nos vemos, ' + corto : 'Gracias por avisar') + ' · ' + evento.pareja }) %>
+<body <%- si ? 'data-petalos' : '' %>>
+
+<nav class="nav" id="nav" aria-label="Secciones">
+  <div class="wrap nav-inner">
+    <span class="nav-mono"><%= evento.novia[0] %> <span class="et">&amp;</span> <%= evento.novio[0] %></span>
+    <div class="nav-links">
+      <% if (si) { %><a href="#detalles">Detalles</a><% } %>
+      <% if (volver) { %><a href="<%= volver %>" class="nav-cta">Mi invitación</a><% } %>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <!-- ============ LA CARTA DE RESPUESTA ============ -->
+  <section class="gx <%= si ? 'gx--si' : 'gx--no' %>" id="inicio">
+    <div class="flores flores-a" aria-hidden="true"></div>
+    <div class="flores flores-b" aria-hidden="true"></div>
+
+    <div class="wrap gx-wrap">
+      <article class="gx-carta" aria-labelledby="gx-titulo">
+        <div class="gx-sello"><img src="/img/sello-dorado.png" alt="" width="96" height="92"></div>
+        <span class="gx-eyebrow"><%= si ? 'Respuesta recibida' : 'Gracias por avisarnos' %></span>
+
+        <% if (si) { %>
+          <h1 class="gx-titulo" id="gx-titulo">¡Nos vemos<span class="gx-coma">,</span> <span class="gx-nombre"><%= corto %></span>!</h1>
+          <p class="gx-sub">Ya guardamos tu lugar para celebrar con nosotros.</p>
+          <div class="gx-fecha">
+            <span><%= evento.diaSemana %></span>
+            <b><%= evento.fechaCorta %></b>
+            <span><%= evento.ciudad.replace(/^Ciudad de /, '') %></span>
+          </div>
+        <% } else { %>
+          <h1 class="gx-titulo" id="gx-titulo">Te vamos a <span class="gx-nombre">extrañar</span></h1>
+          <p class="gx-sub">Gracias por decirnos, <%= corto %>. Te vamos a tener presente ese día y te mandamos un abrazo enorme.</p>
+        <% } %>
+
+        <div class="gx-orla" aria-hidden="true"><i></i><span>✦</span><i></i></div>
+
+        <ul class="gx-resumen">
+          <li><span>Asistencia</span><span><%= si ? 'Sí, ahí estaré' : 'No podré ir' %></span></li>
+          <% if (si) { %>
+            <li><span>Alergias</span><span><%= inv.alergias || 'Ninguna' %></span></li>
+            <% if (inv.cancion) { %><li><span>Tu canción</span><span><%= inv.cancion %></span></li><% } %>
+          <% } %>
+          <% if (inv.mensaje) { %><li class="gx-msj"><span>Tu mensaje</span><span>“<%= inv.mensaje %>”</span></li><% } %>
+        </ul>
+
+        <div class="gx-acciones">
+          <% if (si) { %>
+            <a class="btn-sig" href="/boda.ics">Agregar a mi calendario</a>
+            <a class="gx-cambiar" target="_blank" rel="noopener" href="<%= linkGoogleCalendar %>">O agrégalo a Google Calendar</a>
+          <% } %>
+          <% if (volver) { %><a class="gx-cambiar" href="<%= volver %>">Cambiar mi respuesta</a><% } %>
+        </div>
+        <p class="gx-firma">Con cariño, <%= evento.novia %> <span class="et">&amp;</span> <%= evento.novio %></p>
+      </article>
+
+      <% if (si) { %>
+      <a class="gx-bajar" href="#detalles"><span>Guarda estos datos</span><i aria-hidden="true"></i></a>
+      <% } %>
+    </div>
+  </section>
+
+  <% if (si) { %>
+  <!-- ============ CUENTA REGRESIVA ============ -->
+  <section class="cuenta" aria-label="Cuenta regresiva" style="background:#2B3220;">
+    <div class="wrap">
+      <div class="cuenta-head">
+        <h2>Falta <em>poquito</em></h2>
+        <span class="label">Hasta el <%= evento.fechaCorta %></span>
+      </div>
+      <div class="cuenta-grid">
+        <div class="cd-unit"><div class="cd-num" id="cd-d"><span>000</span></div><div class="label cd-lbl">Días</div></div>
+        <div class="cd-unit"><div class="cd-num" id="cd-h"><span>00</span></div><div class="label cd-lbl">Horas</div></div>
+        <div class="cd-unit"><div class="cd-num" id="cd-m"><span>00</span></div><div class="label cd-lbl">Minutos</div></div>
+        <div class="cd-unit"><div class="cd-num" id="cd-s"><span>00</span></div><div class="label cd-lbl">Segundos</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DETALLES ============ -->
+  <section class="detalles wrap" id="detalles">
+    <div class="sec-head">
+      <span class="label">Guarda estos datos</span>
+      <h2 class="reveal-titulo">Dónde y <em>cuándo</em></h2>
+    </div>
+    <%- include('partials/lugares', { flechaMapa }) %>
+  </section>
+
+  <%- include('partials/vestimenta') %>
+  <% } %>
+</main>
+
+<%- include('partials/pie', { contacto }) %>
+</body>
+</html>

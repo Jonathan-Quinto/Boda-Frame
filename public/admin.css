@@ -1,0 +1,75 @@
+.admin-wrap{max-width:1180px; margin:0 auto; padding:40px 24px 80px;}
+
+.stat-grid{display:grid; grid-template-columns:repeat(4, 1fr); gap:14px; margin-bottom:28px;}
+@media (max-width:700px){ .stat-grid{grid-template-columns:1fr 1fr;} }
+.stat-card{background:var(--card); border:1px solid var(--border); border-radius:4px; padding:20px 16px; text-align:center;}
+.stat-num{font-family:var(--font-display); font-size:34px; color:var(--green); font-weight:500;}
+.stat-label{font-size:11.5px; color:var(--ink-soft); margin-top:4px; line-height:1.4;}
+
+.admin-card{background:var(--card); border:1px solid var(--border); border-radius:4px; padding:18px 20px;}
+.admin-card-title{font-family:var(--font-display); font-style:italic; font-size:16px; color:var(--gold); margin:0 0 10px;}
+
+.admin-toolbar{display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:16px;}
+/* 16px: con menos, el iPhone hace zoom al tocar el buscador */
+.admin-search{flex:1; min-width:200px; padding:10px 14px; border:1px solid var(--border); border-radius:3px; font-family:var(--font-body); font-size:16px; background:var(--card); color:var(--ink);}
+.admin-filters{display:flex; gap:8px; flex-wrap:wrap;}
+.chip{padding:8px 14px; border:1px solid var(--border); border-radius:20px; background:var(--card); color:var(--ink-soft); font-size:12.5px; cursor:pointer;}
+.chip.is-active{background:var(--green); color:var(--bg); border-color:var(--green);}
+
+.admin-table-wrap{overflow-x:auto; border:1px solid var(--border); border-radius:4px; background:var(--card);}
+.admin-table{width:100%; border-collapse:collapse; font-size:13px;}
+.admin-table th{text-align:left; padding:12px 14px; font-size:11px; letter-spacing:0.05em; color:var(--ink-soft); border-bottom:1px solid var(--border); white-space:nowrap;}
+.admin-table td{padding:12px 14px; border-bottom:1px solid var(--border); color:var(--ink); vertical-align:top;}
+.admin-table tr:last-child td{border-bottom:none;}
+.admin-table tr.is-hidden{display:none;}
+
+.badge{display:inline-block; padding:3px 10px; border-radius:20px; font-size:11px; text-transform:capitalize;}
+.badge-confirmado{background:#DCEBDF; color:#1E4636;}
+.badge-pendiente{background:#F1E6D3; color:#7A5C2E;}
+.badge-rechazado{background:#F3D9D9; color:#7A3B3B;}
+@media (prefers-color-scheme: dark){
+  .badge-confirmado{background:#1E4636; color:#DCEBDF;}
+  .badge-pendiente{background:#3A2F1E; color:#E9D6AE;}
+  .badge-rechazado{background:#3A2323; color:#F3D9D9;}
+}
+
+.link-copy, .link-reenviar{
+  padding:6px 12px; border:1px solid var(--border); border-radius:3px; background:none;
+  color:var(--ink-soft); font-family:var(--font-body); font-size:11.5px; cursor:pointer; white-space:nowrap;
+}
+.link-copy:hover, .link-reenviar:hover{border-color:var(--gold); color:var(--ink);}
+.link-reenviar.is-loading{opacity:0.5; pointer-events:none;}
+.link-corregir{padding:6px 12px; border:1px solid #B5574B; border-radius:3px; background:none; color:#B5574B; font-family:var(--font-body); font-size:11.5px; cursor:pointer; white-space:nowrap; margin-top:6px;}
+.badge-invalido{display:inline-block; margin-top:4px; background:#F3D9D9; color:#7A3B3B;}
+.aviso-invalidos{padding:12px 16px; margin-bottom:16px; border-left:3px solid #B5574B; background:rgba(181,87,75,0.08); font-size:14px;}
+@media (prefers-color-scheme: dark){ .badge-invalido{background:#3A2323; color:#F3D9D9;} }
+
+/* ---------- Pre-registro y aprobaciones ---------- */
+.registro-box, .pendientes-box{margin-bottom:24px;}
+.registro-ayuda{font-size:13.5px; color:var(--ink-soft); margin:0 0 12px; line-height:1.55;}
+.registro-ayuda code, .registro-link code{font-size:12.5px; background:var(--bg-alt); padding:2px 6px; border-radius:3px;}
+.registro-link{display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+.registro-link code{flex:1; min-width:220px; padding:9px 12px; word-break:break-all;}
+.pendientes-box{border-color:var(--gold);}
+.pendientes-box .admin-table-wrap{border:none;}
+.cupos-select{padding:6px 8px; border:1px solid var(--border); border-radius:3px; background:var(--card); color:var(--ink); font-size:12.5px;}
+.acciones{white-space:nowrap;}
+.btn-aprobar, .btn-descartar{padding:7px 12px; border-radius:3px; font-size:12px; cursor:pointer; font-family:var(--font-body);}
+.btn-aprobar{background:var(--green); color:var(--bg); border:1px solid var(--green);}
+.btn-descartar{background:none; color:var(--ink-soft); border:1px solid var(--border); margin-left:6px;}
+.btn-aprobar:disabled, .btn-descartar:disabled{opacity:.5; cursor:wait;}
+
+/* ---------- Modo oscuro: el verde del tema casi no se ve sobre fondo oscuro ---------- */
+@media (prefers-color-scheme: dark){
+  .stat-num{color:#E3C98F;}
+  .nav-mono{color:#F5EEE2;}
+  .chip.is-active, .btn-aprobar{background:#2F6B52; border-color:#2F6B52; color:#F5EEE2;}
+  .admin-wrap .btn-primary{background:#2F6B52; border-color:#2F6B52; color:#F5EEE2 !important;}
+}
+
+/* ---------- Celular: botones fáciles de tocar ---------- */
+@media (max-width:700px){
+  .admin-wrap{padding:24px 16px 60px;}
+  .link-copy, .link-reenviar, .link-corregir, .chip, .btn-aprobar, .btn-descartar{min-height:40px; font-size:13px;}
+  .admin-table{font-size:13.5px;}
+}

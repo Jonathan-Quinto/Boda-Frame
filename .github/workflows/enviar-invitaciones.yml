@@ -1,0 +1,69 @@
+name: Enviar invitaciones
+
+# IMPORTANTE:
+# 1) El cron de GitHub Actions usa hora UTC, no hora de Panamá (UTC-5).
+#    Suma 5 horas a la hora que quieres en Panamá. Ej: 9:00 a.m. Panamá = 14:00 UTC.
+#    Debe coincidir con ENVIO_INVITACIONES (en el hosting) y con la fecha que le dijiste a los novios.
+# 2) GitHub no garantiza el minuto exacto (puede atrasarse unos minutos en horas pico).
+# 3) Secrets necesarios (Settings → Secrets and variables → Actions):
+#    ADMIN_URL  → ej. https://tu-app.onrender.com/admin/enviar-invitaciones
+#    ADMIN_KEY  → el mismo valor que en el hosting
+# 4) Si algún correo falla, el workflow sale en ROJO y GitHub te avisa por correo.
+#    Nadie recibe la invitación dos veces aunque el workflow se repita.
+# 5) Después del 12 de diciembre, borra el bloque "schedule" para que no se repita el próximo año.
+#
+# DISPARO MANUAL (pestaña Actions → Run workflow):
+#    Antes de la fecha programada NO envía nada, salvo que escribas ENVIAR en el campo
+#    "confirmar". Eso manda la invitación a TODOS los aprobados: no lo uses para probar.
+#    Para probar, usa el botón "Reenviar" del panel con un invitado de prueba.
+
+on:
+  schedule:
+    # 12 de diciembre a las 09:00 hora de Panamá (14:00 UTC)
+    - cron: "0 14 12 12 *"
+  workflow_dispatch:
+    inputs:
+      confirmar:
+        description: 'Escribe ENVIAR para mandar YA a todos (aunque no sea la fecha). Déjalo vacío para solo revisar.'
+        required: false
+        default: ''
+
+permissions: {}
+
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Revisar que los secrets existan
+        env:
+          URL: ${{ secrets.ADMIN_URL }}
+          KEY: ${{ secrets.ADMIN_KEY }}
+        run: |
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then
+            echo "::error::Faltan los secrets ADMIN_URL o ADMIN_KEY en Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+
+      - name: Despertar el servidor (los hosts gratuitos duermen)
+        env:
+          URL: ${{ secrets.ADMIN_URL }}
+        run: |
+          BASE="${URL%/admin/*}"
+          curl -sS --retry 6 --retry-delay 15 --retry-connrefused --max-time 90 "$BASE/salud" || true
+
+      - name: Llamar al endpoint de envío
+        # --fail-with-body: si el servidor responde con error, el paso falla y muestra el motivo.
+        # Solo reintenta si NO hubo conexión: así nunca se dispara dos veces un envío que sí llegó.
+        env:
+          URL: ${{ secrets.ADMIN_URL }}
+          KEY: ${{ secrets.ADMIN_KEY }}
+          CONFIRMAR: ${{ github.event.inputs.confirmar }}
+        run: |
+          DESTINO="$URL"
+          if [ "$CONFIRMAR" = "ENVIAR" ]; then DESTINO="$URL?forzar=1"; fi
+          curl -sS --fail-with-body \
+            --retry 3 --retry-delay 20 --retry-connrefused \
+            --connect-timeout 60 --max-time 900 \
+            -X POST "$DESTINO" \
+            -H "x-admin-key: $KEY"
