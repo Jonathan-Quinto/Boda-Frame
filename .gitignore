@@ -15,3 +15,6 @@ fotos-originales/
 
 # Ejemplo de formato para importar invitados (no es la lista real)
 !samples/invitados-ejemplo.csv
+
+# Vista previa estática generada (npm run exportar-estatico)
+vista-previa/

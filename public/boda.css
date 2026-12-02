@@ -4208,3 +4208,7 @@ fieldset.opciones {
   font-size: 30px;
   color: var(--gold-ink);
 }
+
+/* Lluvia de sobres (tarjeta sin botón, con ícono de sobre) */
+.reg-sobre-icono { color: var(--gold-ink); margin-bottom: 4px; }
+.reg-sobres .reg-titular { max-width: 300px; line-height: 1.5; }

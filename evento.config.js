@@ -92,6 +92,11 @@ module.exports = {
   // Regalos (aporte opcional). Vacío/null = la sección no aparece.
   regalos: {
     texto: 'Gracias por ser parte de este momento tan especial. Si deseas bendecirnos con un aporte para nuestro nuevo comienzo, lo recibiremos con mucho cariño y gratitud.',
-    yappy: '6772-0192',
+    // yappy: '6772-0192', // quitado el 02/12/2026: solo lluvia de sobres
+    // Lluvia de sobres el día de la boda (reemplaza la cuenta de banco, pedido 02/12/2026).
+    lluviaDeSobres: {
+      titulo: 'Lluvia de sobres',
+      texto: 'Si prefieres, el día de la boda tendremos una lluvia de sobres: puedes traer el tuyo a la recepción.',
+    },
   },
 };

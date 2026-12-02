@@ -10,7 +10,8 @@
     "respaldar": "node scripts/respaldar-invitados.js",
     "migrar": "node src/migrar.js",
     "imagenes": "node scripts/optimizar-imagenes.js",
-    "test-email": "node scripts/test-email.js"
+    "test-email": "node scripts/test-email.js",
+    "exportar-estatico": "node scripts/exportar-estatico.js"
   },
   "dependencies": {
     "compression": "^1.8.2",

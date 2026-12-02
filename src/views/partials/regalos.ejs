@@ -1,5 +1,5 @@
 <!-- ============ REGALOS (aporte opcional) ============ -->
-<%# Datos en evento.config.js → regalos. Botones "Copiar": ni Yappy ni Banco General permiten abrir la app ya en una cuenta desde un link. %>
+<%# Datos en evento.config.js → regalos. Botones "Copiar": Yappy no permite abrir la app ya en una cuenta desde un link. Lluvia de sobres: tarjeta sin botón. %>
 <% const R = evento.regalos; if (R) { %>
 <section class="regalos" id="regalos">
   <div class="wrap">
@@ -17,12 +17,11 @@
         <button type="button" class="reg-copiar" data-copiar="<%= R.yappy.replace(/\D/g, '') %>">Copiar número</button>
       </div>
       <% } %>
-      <% if (R.banco) { %>
-      <div class="reg-card">
-        <span class="label"><%= R.banco.banco %> · <%= R.banco.tipo %></span>
-        <p class="reg-dato"><%= R.banco.numero %></p>
-        <p class="reg-titular"><%= R.banco.titular %></p>
-        <button type="button" class="reg-copiar" data-copiar="<%= R.banco.numero %>">Copiar cuenta</button>
+      <% if (R.lluviaDeSobres) { %>
+      <div class="reg-card reg-sobres">
+        <svg class="reg-sobre-icono" viewBox="0 0 48 36" width="48" height="36" aria-hidden="true"><rect x="1.5" y="1.5" width="45" height="33" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 3l22 17L46 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        <span class="label"><%= R.lluviaDeSobres.titulo %></span>
+        <p class="reg-titular"><%= R.lluviaDeSobres.texto %></p>
       </div>
       <% } %>
     </div>
