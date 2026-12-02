@@ -56,7 +56,7 @@ Las claves viejas estuvieron en un archivo que podía subirse, así que hay que 
 
 1. supabase.com → tu proyecto → **Project Settings → Database → Reset database password** → genera una nueva y guárdala.
 2. **Connect** (arriba) → **Session pooler** → copia la URI (puerto 5432, usuario `postgres.<ref>`) y pon la contraseña nueva.
-   Usa el *pooler* y **no** la "Direct connection": Render no tiene IPv6 y la directa no conecta.
+   Usa el *pooler* y **no** la "Direct connection": Render no tiene IPv6 y la directa no conecta. Tu base está en us-west-2, por eso `render.yaml` usa la región Oregón.
 3. Actualiza `DATABASE_URL` en tu `.env` local con esa URI.
 4. Genera también claves nuevas para `ADMIN_KEY`, `ADMIN_PASSWORD` y `SESSION_SECRET` (comando de arriba) y un `REGISTRO_CODIGO` nuevo si vas a usar el pre-registro.
 

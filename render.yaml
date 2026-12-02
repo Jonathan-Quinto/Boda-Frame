@@ -7,8 +7,8 @@ services:
   - type: web
     name: boda-rsvp
     runtime: node
-    # Virginia: la región de Render más cercana a Panamá (y a Supabase us-east-1).
-    region: virginia
+    # Oregón: la misma región que la base de Supabase (us-west-2). Así cada consulta tarda poco.
+    region: oregon
     plan: free
     branch: main
     buildCommand: npm ci --omit=dev
@@ -44,6 +44,10 @@ services:
         sync: false
       - key: SMTP_FROM
         sync: false
+      # 1 = los correos NO salen, se imprimen en los Logs de Render (para probar sin Resend).
+      # Cuando tengas la API key de Resend: pon SMTP_PASS y SMTP_FROM y borra esta variable.
+      - key: CORREO_SIMULADO
+        value: "1"
 
       # --- Recomendadas ---
       - key: ADMIN_PASSWORD
