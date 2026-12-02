@@ -70,4 +70,26 @@ async function mandarConfirmacion(token) {
   if (r && r.ocupado) console.warn('Confirmación no enviada: había un envío en lote en curso.');
 }
 
-module.exports = { ZONA, LIMITE_DIA, presupuestoHoy, conCandado, anotarEnvio, mandarConfirmacion };
+// Correos de los novios que reciben un aviso cada vez que alguien responde (NOTIFICAR_RESPUESTAS_A,
+// separados por coma). Vacío = sin avisos. Cada aviso cuenta para el tope diario de correos.
+const correosPareja = () => (process.env.NOTIFICAR_RESPUESTAS_A || '')
+  .split(/[,;\s]+/).map((c) => c.trim()).filter((c) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c));
+
+// Aviso a los novios: "Fulano confirmó / no podrá ir". No hace esperar al invitado y,
+// si se llegó al tope del día, simplemente no sale (la respuesta queda en el panel igual).
+async function avisarPareja(token) {
+  const destinos = correosPareja();
+  if (!destinos.length) return;
+  const { enviarAvisoPareja } = require('./mailer');
+  await conCandado(async () => {
+    if ((await presupuestoHoy()) <= 0) return;
+    const { rows } = await pool.query(
+      'SELECT id, nombre, email, estado, alergias, mensaje, cancion FROM invitados WHERE token = $1', [token]
+    );
+    if (!rows.length || rows[0].estado === 'pendiente') return;
+    await enviarAvisoPareja(destinos, rows[0]);
+    await anotarEnvio(rows[0].id, 'aviso_pareja');
+  }); // espera su turno: suele coincidir con el correo de confirmación, que sale al mismo tiempo
+}
+
+module.exports = { ZONA, LIMITE_DIA, presupuestoHoy, conCandado, anotarEnvio, mandarConfirmacion, avisarPareja, correosPareja };

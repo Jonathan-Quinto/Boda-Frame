@@ -31,6 +31,20 @@
       </div>
     </div>
 
+    <!-- ============ IMPORTAR LISTA ============ -->
+    <div class="admin-card importar-box">
+      <p class="admin-card-title">Importar lista de invitados (CSV)</p>
+      <p class="registro-ayuda">En Excel: dos columnas, <b>nombre</b> y <b>correo</b>, y "Guardar como → CSV UTF-8". Sirve con coma o punto y coma. Los correos que ya están en la lista, los repetidos y los mal escritos se saltan (abajo verás por qué). Cada persona importada queda con su propio link.</p>
+      <form id="form-importar" class="importar-form">
+        <input type="file" id="archivo-csv" accept=".csv,text/csv,text/plain" required>
+        <button type="submit" class="btn btn-primary" id="btn-importar" style="padding:10px 18px; font-size:13px;">Importar</button>
+        <a href="/admin/ejemplo.csv" download class="importar-ejemplo">Descargar ejemplo</a>
+      </form>
+      <div id="importar-resultado" class="importar-resultado" aria-live="polite" hidden></div>
+    </div>
+
+    <p class="plazo-panel">Fecha límite para confirmar: <b><%= responderAntes %></b><%= plazoCerrado ? ' · el formulario ya está cerrado' : '' %>.</p>
+
     <% if (porAprobar.length > 0) { %>
       <div class="admin-card pendientes-box" id="por-aprobar">
         <p class="admin-card-title">Por aprobar (<%= porAprobar.length %>)</p>
@@ -120,19 +134,19 @@
         <tbody>
           <% invitados.forEach(function(inv){ %>
             <tr data-estado="<%= inv.estado %>" data-nombre="<%= inv.nombre.toLowerCase() %> <%= inv.email.toLowerCase() %>" data-id="<%= inv.id %>">
-              <td><%= inv.nombre %></td>
-              <td><%= inv.email %>
+              <td class="c-nombre"><%= inv.nombre %></td>
+              <td class="c-correo"><%= inv.email %>
                 <% if (inv.correo_invalido_en) { %>
                   <br><span class="badge badge-invalido" title="<%= inv.correo_error || '' %>">Correo inválido</span>
                   <br><button type="button" class="link-corregir" data-id="<%= inv.id %>" data-email="<%= inv.email %>">Corregir correo</button>
                 <% } %>
               </td>
-              <td><span class="badge badge-<%= inv.estado %>"><%= inv.estado %></span></td>
-              <td><%= inv.alergias || '—' %></td>
-              <td><%= inv.cancion || '—' %></td>
-              <td><%= inv.mensaje || '—' %></td>
-              <td><button type="button" class="link-copy" data-link="<%= inv.link %>">Copiar link</button></td>
-              <td><button type="button" class="link-reenviar" data-id="<%= inv.id %>">Reenviar</button></td>
+              <td class="c-estado"><span class="badge badge-<%= inv.estado %>"><%= inv.estado %></span></td>
+              <td class="c-dato<%= inv.alergias ? '' : ' c-vacio' %>" data-label="Alergias"><%= inv.alergias || '—' %></td>
+              <td class="c-dato<%= inv.cancion ? '' : ' c-vacio' %>" data-label="Canción"><%= inv.cancion || '—' %></td>
+              <td class="c-dato<%= inv.mensaje ? '' : ' c-vacio' %>" data-label="Mensaje"><%= inv.mensaje || '—' %></td>
+              <td class="c-accion"><button type="button" class="link-copy" data-link="<%= inv.link %>">Copiar link</button></td>
+              <td class="c-accion"><button type="button" class="link-reenviar" data-id="<%= inv.id %>">Reenviar</button></td>
             </tr>
           <% }) %>
         </tbody>

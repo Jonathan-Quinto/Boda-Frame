@@ -1,9 +1,35 @@
-<%# Ceremonia y recepción: los datos salen de evento.config.js %>
-<% [['I.', 'La ceremonia', evento.ceremonia], ['II.', 'La recepción', evento.recepcion]].forEach(function (l) { %>
-    <article class="lugar reveal-fila">
-      <span class="lugar-num"><%= l[0] %></span>
-      <div><span class="label lugar-que"><%= l[1] %></span><h3><%= l[2].nombre %></h3></div>
-      <div class="lugar-dir"><b><%= l[2].horaTexto %></b><%= l[2].direccion %></div>
-      <a class="btn-mapa" target="_blank" rel="noopener" href="<%= l[2].mapa %>">Cómo llegar <%- flechaMapa %></a>
-    </article>
-<% }) %>
+<%# Ubicación: ceremonia y recepción en el mismo lugar. Los datos salen de evento.config.js (lugar).
+    Foto: public/img/lugar/ceremonia.jpg si existe; si no, la de respaldo (jardines del resort, con crédito);
+    si tampoco, un marcador. %>
+<% const L = evento.lugar;
+   const hayFoto = existeImagen(L.foto);
+   const hayRespaldo = !hayFoto && existeImagen(L.fotoRespaldo); %>
+<div class="ubicacion">
+  <figure class="ubi-foto<%= hayFoto || hayRespaldo ? '' : ' ubi-foto--vacia' %>">
+    <% if (hayFoto) { %>
+      <img src="<%= L.foto %>" alt="<%= L.fotoAlt %>" width="1200" height="800" loading="lazy">
+    <% } else if (hayRespaldo) { %>
+      <img src="<%= L.fotoRespaldo %>" srcset="<%= L.fotoRespaldo.replace(/\.jpg$/, '-800.jpg') %> 800w, <%= L.fotoRespaldo %> 1600w" sizes="(max-width: 820px) 92vw, 55vw" alt="<%= L.fotoRespaldoAlt %>" width="1600" height="1067" loading="lazy">
+      <% if (L.fotoRespaldoCredito) { %><a class="ubi-credito" href="<%= L.fotoRespaldoFuente %>" target="_blank" rel="noopener"><%= L.fotoRespaldoCredito %></a><% } %>
+    <% } else { %>
+      <svg class="ubi-montes" viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 200 L0 120 L90 60 L170 110 L260 30 L350 105 L430 55 L520 100 L600 70 L600 200 Z"></path><path class="m2" d="M0 200 L0 150 L120 110 L230 145 L330 100 L460 140 L600 115 L600 200 Z"></path></svg>
+      <figcaption>Foto del lugar muy pronto</figcaption>
+    <% } %>
+  </figure>
+
+  <div class="ubi-datos reveal-fila">
+    <span class="label ubi-que">Ceremonia y recepción</span>
+    <h3 class="ubi-nombre"><%= L.nombre %></h3>
+    <p class="ubi-region"><%= L.region %></p>
+    <p class="ubi-cuando"><span><%= evento.diaSemana %> <%= evento.fechaLarga %></span><b><%= evento.horaTexto %></b></p>
+    <p class="ubi-nota">Ceremonia y recepción se llevarán a cabo en el mismo lugar.</p>
+    <p class="ubi-nota ubi-parqueo"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="16" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.4"></rect><path d="M8 14V6h3a2.5 2.5 0 0 1 0 5H8" fill="none" stroke="currentColor" stroke-width="1.4"></path></svg><%= L.estacionamiento %></p>
+    <a class="btn-mapa ubi-boton" target="_blank" rel="noopener" href="<%= L.mapa %>">Cómo llegar <%- flechaMapa %></a>
+  </div>
+
+  <% if (L.mapaEmbed) { %>
+  <div class="ubi-mapa">
+    <iframe src="<%= L.mapaEmbed %>" title="Mapa: <%= L.nombre %>" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+  </div>
+  <% } %>
+</div>

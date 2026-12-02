@@ -2,10 +2,17 @@
   <div class="wrap">
     <div class="pie-mono" id="pie-mono"><%= evento.novia[0] %><span class="et">&amp;</span><%= evento.novio[0] %></div>
     <p class="label pie-tag"><%= evento.hashtag %></p>
-    <% if (typeof contacto !== 'undefined' && contacto) { %>
-      <a class="link-wa" href="https://wa.me/<%= contacto %>" target="_blank" rel="noopener">¿Dudas? Escríbenos por WhatsApp</a>
-    <% } %>
-    <div class="pie-fin"><span><%= evento.fechaCorta %> · <%= evento.ciudad %></span><span>Hecho con cariño para <%= evento.novia %> y <%= evento.novio %></span></div>
+    <div class="pie-contacto">
+      <% if (typeof contacto !== 'undefined' && contacto) { %>
+        <a class="link-wa" href="https://wa.me/<%= contacto %>" target="_blank" rel="noopener">¿Dudas? Escríbenos<% if (evento.whatsappTexto) { %> · <%= evento.whatsappTexto %><% } %></a>
+      <% } %>
+      <% if (evento.correosContacto && evento.correosContacto.length) { %>
+        <p class="pie-correos">
+          <% evento.correosContacto.forEach(function (c, i) { %><% if (i) { %><span class="pie-sep"> · </span><% } %><a href="mailto:<%= c %>"><%= c %></a><% }) %>
+        </p>
+      <% } %>
+    </div>
+    <div class="pie-fin"><span><%= evento.fechaCorta %> · <%= evento.lugar.nombre %></span><span>Hecho con cariño para <%= evento.novia %> y <%= evento.novio %></span></div>
   </div>
 </footer>
 

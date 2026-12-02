@@ -20,6 +20,20 @@ Invitación de boda digital con confirmación de asistencia por enlace personal 
 - Las fotos de ejemplo y el `invitacion.ejs` anterior están en `../boda-rsvp-fotos-ejemplo/`.
 - Pies de galería cambiados: "Frente al mar" → "Juntos" y "La fiesta" → "Para siempre". Los novios pueden cambiarlos.
 
+## Datos de Josi (27/11/2026)
+- Todo en `evento.config.js`: lugar Summit Rainforest & Golf Resort (mismo lugar ceremonia/recepción), hora visible 4:30 p.m.; la real 5:00 p.m. va en `interno` y `util.evento()` la quita (nunca debe llegar a vistas ni correos).
+- Fecha límite 30/01/2027 (`FECHA_LIMITE_RSVP`): después, formulario cerrado (410) y sin invitaciones/recordatorios. Aviso de cierre único 15 días antes (`RECORDATORIO_LIMITE_DIAS_ANTES`, migración 009).
+- Guía de vestimenta en `partials/vestimenta.ejs`; fotos del tablero `public/img/vestimenta/hombre-N.jpg` / `mujer-N.jpg` (si faltan, siluetas del color). Foto del lugar `public/img/lugar/ceremonia.jpg` (si falta, marcador).
+- Importación CSV: `src/importar-csv.js` (panel `POST /admin/importar` y `npm run importar`). Ejemplo en `samples/`.
+- Aviso a los novios por respuesta: `NOTIFICAR_RESPUESTAS_A` (vacío por defecto).
+- `v1–v6.jpg` y `mesa.jpg` ya no se usan.
+- Diseño (27/11): galería en carrusel automático (boda.js, se pausa al tocarla), vestimenta solo con colores prohibidos, foto del anillo recortada a las manos (respaldo del recorte anterior en el scratchpad de la sesión), sección "solo adultos" quitada (`soloAdultos: false`: aún no se sabe si van niños), banda de foto (g5) antes de preguntas, preguntas en papel claro, barra fija "Confirmar asistencia" en celular (`#barra-confirmar`), panel en tarjetas en celular. Sin horas "por confirmar" en el itinerario ni pregunta de hoteles.
+
 ## Reglas generales
 - Responde en español, corto y directo. Windows + PowerShell.
 - No hagas git push ni borres archivos sin preguntar.
+
+## Cambios 29/11/2026
+- Sobre y portada: **Carlos & Joseline** (él primero, pedido de Josi); firmas y pie siguen Joseline y Carlos.
+- Vestimenta: 'Vestimenta formal', evitar negro, blanco, crema y verde (reservados para los novios). Texto en `vestimenta.nota`.
+- Nueva sección `partials/regalos.ejs` (config `regalos`: Yappy 6772-0192 + Banco General ahorros) con botones Copiar; también en gracias si confirmó que va. No hay deep link de Yappy/BG a una cuenta.

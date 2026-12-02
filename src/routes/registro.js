@@ -3,6 +3,7 @@ const rateLimit = require('express-rate-limit');
 const pool = require('../db');
 const { claveCorrecta } = require('../middleware/auth');
 const { revisarCorreo } = require('../correo-check');
+const { contactoWa } = require('../util');
 
 const router = express.Router();
 
@@ -35,7 +36,7 @@ function codigoValido(req) {
 }
 
 function noEncontrada(res) {
-  return res.status(404).render('no-encontrado', { contacto: process.env.WHATSAPP_CONTACTO || null });
+  return res.status(404).render('no-encontrado', { contacto: contactoWa() });
 }
 
 router.get('/:codigo', (req, res) => {

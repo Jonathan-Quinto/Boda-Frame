@@ -17,16 +17,18 @@ o quien administre el sitio. Marca cada paso al terminarlo.
 
 Todo va en [evento.config.js](evento.config.js), salvo las fotos.
 
-- [ ] Hora de la ceremonia y de la recepción
-- [ ] Confirmar lugares y links de Google Maps
-- [ ] Horas del itinerario
-- [ ] Hora de inicio para el calendario (`horaInicioCalendario`, ej. `'16:00'`): sin ella el evento sale "todo el día" y sin el aviso de 3 horas antes
-- [ ] Fecha límite para responder (`responderAntes`)
-- [ ] Respuestas de preguntas frecuentes (niños, parqueo, hoteles)
-- [ ] Fotos que siguen de ejemplo: `mesa.jpg` y `vestimenta/v1`–`v6`. Después, `npm run imagenes`
+- [x] Lugar: Summit Rainforest & Golf Resort (ceremonia y recepción), con mapa y "Cómo llegar" (27/11/2026)
+- [x] Hora visible 4:30 p.m. (invitación, cuenta regresiva, correos, .ics). La real (5:00 p.m.) está en `interno` y no se muestra
+- [x] Fecha límite 30/01/2027 (`FECHA_LIMITE_RSVP`); después el formulario se cierra. Aviso de cierre el 15/01
+- [x] Solo adultos, estacionamiento, WhatsApp de Josi (6772-0192) y correos de contacto en el pie
+- [x] Guía de vestimenta (sin verde, blanco, negro ni crema) con tablero Hombres/Mujeres
+- [x] Importar la lista desde el panel (CSV: nombre, correo). Ejemplo en `samples/invitados-ejemplo.csv`
+- [ ] Foto del lugar: guardar en `public/img/lugar/ceremonia.jpg` (mientras, sale un marcador)
+- [ ] Tablero final de vestimenta de Josi: `public/img/vestimenta/hombre-1..4.jpg` y `mujer-1..4.jpg` (ver LEEME.txt)
+- [ ] Horas del resto del itinerario (brindis, cena, pista)
+- [ ] Hoteles cercanos (pregunta frecuente)
+- [ ] ¿Avisos de cada respuesta a los novios? `NOTIFICAR_RESPUESTAS_A` (gasta del tope diario de correos)
 - [ ] Revisar los textos alternativos (`alt`) de las fotos en `src/views/invitacion.ejs`
-- [ ] Número de WhatsApp para dudas (`WHATSAPP_CONTACTO`)
-- [ ] Los cambios que pida la novia
 
 ## 2. Cuentas y claves
 
@@ -43,7 +45,7 @@ Todo va en [evento.config.js](evento.config.js), salvo las fotos.
 
 ## 3. Prueba general
 
-- [ ] Logs del hosting: "Base de datos al día (8 migraciones)" y "Conexión con el servidor de correo verificada".
+- [ ] Logs del hosting: "Base de datos al día (9 migraciones)" y "Conexión con el servidor de correo verificada".
 - [ ] Abrir el link en el celular (desde WhatsApp), responder "Sí" con tu correo de Gmail.
 - [ ] Revisar que llegue el correo de confirmación (no en spam) y agregar la boda al calendario.
 - [ ] Volver a abrir el link: debe salir el agradecimiento, no el formulario.

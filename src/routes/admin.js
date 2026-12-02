@@ -1,9 +1,18 @@
 const express = require('express');
+const path = require('path');
 const rateLimit = require('express-rate-limit');
 const pool = require('../db');
 const { enviarInvitacion, enviarRecordatorio, enviarRecordatorioFinal } = require('../mailer');
 const { requireAdminSession, requireAdminKey, mismoOrigen, claveCorrecta, clavePanel } = require('../middleware/auth');
-const { baseUrl, fechaBoda, numeroEnv } = require('../util');
+const { baseUrl, fechaBoda, fechaLimite, numeroEnv, respuestasCerradas, evento } = require('../util');
+const { importarCsv } = require('../importar-csv');
+
+// "2027-01-30" menos N días → "2027-01-15"
+function diaAntes(iso, dias) {
+  const d = new Date(`${iso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - dias);
+  return d.toISOString().slice(0, 10);
+}
 const { ZONA, LIMITE_DIA, presupuestoHoy, conCandado, anotarEnvio } = require('../envios');
 const { revisarCorreo } = require('../correo-check');
 
@@ -144,6 +153,7 @@ router.get('/dashboard', requireAdminSession, async (req, res, next) => {
     res.render('admin-dashboard', {
       conteo, totalAcompanantes, totalAsistentes, capacidadMaxima, alergias, invitados, porAprobar, linkRegistro, correosInvalidos,
       linkGeneral: `${baseUrl()}/`,
+      responderAntes: evento().responderAntes,
     });
   } catch (err) {
     next(err);
@@ -208,6 +218,38 @@ router.post('/invitados/:id/descartar', requireAdminSession, mismoOrigen, async 
   } catch (err) {
     next(err);
   }
+});
+
+// ---------- Importar la lista de invitados desde un CSV (protegido por sesión) ----------
+// El panel manda el archivo tal cual (bytes), así se detecta bien si viene en UTF-8 o en el
+// formato de Excel en Windows. Devuelve el resumen: importados (con su link), saltados y por qué.
+
+router.post('/importar', requireAdminSession, mismoOrigen,
+  express.raw({ type: () => true, limit: '2mb' }),
+  async (req, res, next) => {
+    try {
+      if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+        return res.status(400).json({ error: 'No llegó ningún archivo.' });
+      }
+      const r = await importarCsv(req.body);
+      if (r.error) return res.status(400).json({ error: r.error });
+      res.json({
+        ok: true,
+        separador: r.separador === ';' ? 'punto y coma' : r.separador === '\t' ? 'tabulación' : 'coma',
+        sinEncabezado: r.sinEncabezado,
+        importados: r.importados.map((f) => ({ fila: f.fila, nombre: f.nombre, email: f.email, link: `${baseUrl()}/invitacion/${f.token}` })),
+        aprobados: r.actualizados.map((f) => ({ fila: f.fila, nombre: f.nombre, email: f.email })),
+        saltadas: r.saltadas,
+        motivos: r.motivos,
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+// CSV de ejemplo (samples/invitados-ejemplo.csv) para probar la importación
+router.get('/ejemplo.csv', requireAdminSession, (req, res) => {
+  res.download(path.join(__dirname, '..', '..', 'samples', 'invitados-ejemplo.csv'), 'invitados-ejemplo.csv');
 });
 
 // ---------- Exportar a CSV (protegido por sesión) ----------
@@ -334,6 +376,9 @@ router.get('/resumen', requireAdminKey, async (req, res, next) => {
 router.post('/enviar-invitaciones', requireAdminKey, async (req, res, next) => {
   try {
     const forzar = req.query.forzar === '1';
+    if (respuestasCerradas()) {
+      return res.json({ enviados: 0, fallidos: [], nota: 'El plazo para confirmar ya cerró: no se mandan invitaciones.' });
+    }
     if (!yaEsHoraDeEnviar() && !forzar) {
       const f = fechaEnvio();
       return res.json({
@@ -371,6 +416,14 @@ router.post('/enviar-recordatorios', requireAdminKey, async (req, res, next) => 
   try {
     const cadaDias = numeroEnv('RECORDATORIO_CADA_DIAS', numeroEnv('RECORDATORIO_DIAS', 7, { min: 1 }), { min: 1 });
     const maximo = numeroEnv('RECORDATORIO_MAXIMO', 3);
+    if (respuestasCerradas()) {
+      return res.json({ enviados: 0, fallidos: [], nota: 'El plazo para confirmar ya cerró: no se mandan invitaciones ni recordatorios.' });
+    }
+    // Último día en que se puede responder: la fecha límite (o, si no hay, el día antes de la boda)
+    const ultimoDia = fechaLimite() || diaAntes(fechaBoda(), 1);
+    // Aviso de cierre: RECORDATORIO_LIMITE_DIAS_ANTES días antes de la fecha límite (15 → 15 de enero)
+    const diasCierre = numeroEnv('RECORDATORIO_LIMITE_DIAS_ANTES', 15);
+    const diaAvisoCierre = fechaLimite() && diasCierre > 0 ? diaAntes(fechaLimite(), diasCierre) : null;
 
     const { resultados, invitaciones } = await conCandado(async () => {
       // 1) Si ya pasó la fecha de envío, primero las invitaciones que no alcanzaron a salir
@@ -393,7 +446,9 @@ router.post('/enviar-recordatorios', requireAdminKey, async (req, res, next) => 
                AND correo_invalido_en IS NULL
                AND recordatorios_enviados < $2
                AND GREATEST(enviado_en, recordatorio_enviado_en) < now() - make_interval(days => $1::int)
-               AND (now() AT TIME ZONE '${ZONA}')::date < $3::date
+               AND (now() AT TIME ZONE '${ZONA}')::date <= $3::date
+               -- el día que toca el aviso de cierre, ese aviso reemplaza al recordatorio normal
+               AND NOT ($5::date IS NOT NULL AND (now() AT TIME ZONE '${ZONA}')::date >= $5::date AND recordatorio_limite_enviado_en IS NULL)
              ORDER BY GREATEST(enviado_en, recordatorio_enviado_en)
              LIMIT $4
              FOR UPDATE SKIP LOCKED)
@@ -401,7 +456,7 @@ router.post('/enviar-recordatorios', requireAdminKey, async (req, res, next) => 
            SET recordatorio_enviado_en = now(), recordatorios_enviados = i.recordatorios_enviados + 1
            FROM sel WHERE i.id = sel.id
            RETURNING i.id, i.nombre, i.email, i.token, sel.antes`,
-          [cadaDias, maximo, fechaBoda(), presupuesto]
+          [cadaDias, maximo, ultimoDia, presupuesto, diaAvisoCierre]
         );
 
         for (const invitado of pendientes) {
@@ -418,11 +473,51 @@ router.post('/enviar-recordatorios', requireAdminKey, async (req, res, next) => 
           resultados.enviados += 1;
           await anotarEnvio(invitado.id, 'recordatorio');
         }
+        presupuesto -= pendientes.length;
+      }
+
+      // 3) Aviso de cierre (una sola vez, desde mediados de enero): "confirma antes del 30 de enero".
+      //    No cuenta para RECORDATORIO_MAXIMO. Lo que no alcance por el tope sale al día siguiente.
+      resultados.avisoCierre = { enviados: 0, fallidos: [] };
+      if (diaAvisoCierre && presupuesto > 0) {
+        const { rows: porCerrar } = await pool.query(
+          `WITH sel AS (
+             SELECT id, recordatorio_enviado_en AS antes FROM invitados
+             WHERE aprobado
+               AND estado = 'pendiente'
+               AND enviado_en IS NOT NULL
+               AND enviado_en < now() - interval '2 days'
+               AND correo_invalido_en IS NULL
+               AND recordatorio_limite_enviado_en IS NULL
+               AND (now() AT TIME ZONE '${ZONA}')::date >= $1::date
+               AND (now() AT TIME ZONE '${ZONA}')::date <= $2::date
+             ORDER BY enviado_en
+             LIMIT $3
+             FOR UPDATE SKIP LOCKED)
+           UPDATE invitados i SET recordatorio_limite_enviado_en = now(), recordatorio_enviado_en = now()
+           FROM sel WHERE i.id = sel.id
+           RETURNING i.id, i.nombre, i.email, i.token, sel.antes`,
+          [diaAvisoCierre, ultimoDia, presupuesto]
+        );
+        for (const invitado of porCerrar) {
+          try {
+            await enviarRecordatorio(invitado, { antesDelCierre: true });
+          } catch (err) {
+            await pool.query(
+              'UPDATE invitados SET recordatorio_limite_enviado_en = NULL, recordatorio_enviado_en = $2 WHERE id = $1',
+              [invitado.id, invitado.antes]
+            );
+            resultados.avisoCierre.fallidos.push({ email: invitado.email, error: err.message });
+            continue;
+          }
+          resultados.avisoCierre.enviados += 1;
+          await anotarEnvio(invitado.id, 'recordatorio_cierre');
+        }
       }
       return { resultados, invitaciones };
     });
 
-    responder(res, resultados, resultados.fallidos.length + invitaciones.fallidos.length);
+    responder(res, resultados, resultados.fallidos.length + invitaciones.fallidos.length + resultados.avisoCierre.fallidos.length);
   } catch (err) {
     next(err);
   }

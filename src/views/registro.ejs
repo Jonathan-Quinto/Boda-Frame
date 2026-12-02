@@ -22,7 +22,7 @@
     <% } else { %>
       <span class="label registro-kicker">Guarda la fecha</span>
       <h1 class="registro-titulo"><%= evento.novia %> <span class="et">&amp;</span> <%= evento.novio %></h1>
-      <p class="registro-fecha label"><%= evento.diaSemana %> <%= evento.fechaLarga %> · <%= evento.ciudad %></p>
+      <p class="registro-fecha label"><%= evento.diaSemana %> <%= evento.fechaLarga %> · <%= evento.horaTexto %></p>
       <p class="registro-texto">Nos casamos y queremos enviarte la invitación. Déjanos tus datos y te llegará a tu correo.</p>
 
       <form method="POST" action="/registro/<%= codigo %>" class="registro-form" id="registro-form" novalidate>

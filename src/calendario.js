@@ -31,8 +31,9 @@ function fechas(ev) {
 }
 
 function textos(ev, link) {
-  const lugar = `${ev.ceremonia.nombre}, ${ev.ceremonia.direccion}, ${ev.ciudad}`;
-  let detalle = `Ceremonia: ${ev.ceremonia.nombre} (${ev.ceremonia.horaTexto}).\nRecepción: ${ev.recepcion.nombre} (${ev.recepcion.horaTexto}).`;
+  const lugar = ev.lugarCompleto;
+  let detalle = `Ceremonia y recepción: ${ev.lugar.nombre}, ${ev.horaTexto}.\nCómo llegar: ${ev.lugar.mapa}\n${ev.lugar.estacionamiento}`;
+  if (ev.soloAdultos) detalle += '\nCelebración solo para adultos.';
   if (link) detalle += `\nTu invitación: ${link}`;
   return { titulo: `Boda de ${ev.pareja}`, lugar, detalle };
 }
@@ -57,7 +58,7 @@ function ics({ link } = {}) {
   if (f.conHora) lineas.push(`DTSTART:${utc(f.inicio)}`, `DTEND:${utc(f.fin)}`);
   else lineas.push(`DTSTART;VALUE=DATE:${f.dia}`, `DTEND;VALUE=DATE:${f.diaFin}`);
   lineas.push(`LOCATION:${esc(t.lugar)}`, `DESCRIPTION:${esc(t.detalle)}`);
-  if (ev.ceremonia.mapa) lineas.push(`URL:${ev.ceremonia.mapa}`);
+  if (ev.lugar.mapa) lineas.push(`URL:${ev.lugar.mapa}`);
 
   // Avisos: 1 semana antes, 1 día antes y (si hay hora) 3 horas antes
   const avisos = [['-P7D', 'La boda es en una semana'], ['-P1D', 'La boda es mañana']];

@@ -43,6 +43,27 @@
     });
   });
 
+  /* ---------- Barra fija "Confirmar asistencia" (celular) ----------
+     Visible cuando ya se pasó la portada y el formulario todavía no está en pantalla. */
+  var barra = $('#barra-confirmar');
+  if (barra && 'IntersectionObserver' in window) {
+    var heroVisible = true, rsvpVisible = false, pieVisible = false;
+    var actualizarBarra = function () {
+      var mostrar = !heroVisible && !rsvpVisible && !pieVisible;
+      barra.classList.toggle('is-visible', mostrar);
+      barra.setAttribute('aria-hidden', mostrar ? 'false' : 'true');
+      barra.tabIndex = mostrar ? 0 : -1;
+    };
+    var vigilar = function (sel, fn) {
+      var el = $(sel);
+      if (!el) return;
+      new IntersectionObserver(function (es) { fn(es[0].isIntersecting); actualizarBarra(); }, { threshold: 0.05 }).observe(el);
+    };
+    vigilar('.hero', function (v) { heroVisible = v; });
+    vigilar('#rsvp', function (v) { rsvpVisible = v; });
+    vigilar('.pie', function (v) { pieVisible = v; });
+  }
+
   /* ---------- Entrada del hero ---------- */
   var heroTl = null;
   function prepararHero() {
@@ -155,7 +176,7 @@
         gsap.from('#sin-blanco', { y: 30, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '#sin-blanco', start: 'top 88%' } });
         gsap.from('#sin-blanco .sw', { scale: 0.5, rotate: -40, duration: 1, ease: 'back.out(1.8)', delay: 0.15, scrollTrigger: { trigger: '#sin-blanco', start: 'top 88%' } });
       }
-      $$('.moodboard .look').forEach(function (l, i) {
+      $$('.tablero .look').forEach(function (l, i) {
         gsap.from(l, { y: 50, opacity: 0, duration: 1, ease: 'power3.out', delay: (i % 4) * 0.08, scrollTrigger: { trigger: l, start: 'top 92%' } });
       });
 
@@ -164,18 +185,50 @@
       }
     });
 
-    // Galería horizontal fija: solo en pantallas medianas/grandes. En celular se desliza con el dedo.
-    if ($('#galeria-track')) {
-      mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', function () {
-        var track = $('#galeria-track');
-        var distancia = function () { return Math.max(0, track.scrollWidth - window.innerWidth); };
-        gsap.to(track, {
-          x: function () { return -distancia(); }, ease: 'none',
-          scrollTrigger: { trigger: '#momentos', start: 'top top', end: function () { return '+=' + distancia(); }, pin: true, scrub: 0.8, invalidateOnRefresh: true }
-        });
-      });
-    }
   }
+
+  /* ---------- Galería en carrusel: las fotos avanzan solas, en bucle ----------
+     Se puede deslizar con el dedo (o la rueda); al soltar, sigue sola a los pocos segundos.
+     Solo se mueve cuando está en pantalla, y nunca si la persona pidió reducir el movimiento. */
+  (function () {
+    var scroller = $('.galeria-scroller');
+    var track = $('#galeria-track');
+    if (!scroller || !track) return;
+    // Copia de las fotos al final: al llegar a la mitad se vuelve al inicio sin que se note
+    Array.prototype.slice.call(track.children).forEach(function (el) {
+      var copia = el.cloneNode(true);
+      copia.setAttribute('aria-hidden', 'true');
+      copia.querySelectorAll('img').forEach(function (img) { img.alt = ''; img.loading = 'eager'; });
+      track.appendChild(copia);
+    });
+    if (reduce) return;
+    var VELOCIDAD = window.innerWidth < 768 ? 34 : 48; // píxeles por segundo
+    var enPantalla = false, pausaHasta = 0, ultimo = 0, pos = scroller.scrollLeft;
+    var pausar = function () { pausaHasta = Date.now() + 3500; };
+    ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(function (ev) { scroller.addEventListener(ev, pausar, { passive: true }); });
+    scroller.addEventListener('mouseenter', function () { pausaHasta = Infinity; });
+    scroller.addEventListener('mouseleave', function () { pausaHasta = Date.now() + 800; });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { enPantalla = es[0].isIntersecting; }, { threshold: 0.1 }).observe(scroller);
+    } else enPantalla = true;
+    function paso(t) {
+      var dt = ultimo ? Math.min(0.05, (t - ultimo) / 1000) : 0;
+      ultimo = t;
+      var mitad = track.scrollWidth / 2;
+      if (enPantalla && !document.hidden && Date.now() > pausaHasta && mitad > scroller.clientWidth) {
+        // Si la persona la movió con el dedo, se sigue desde donde la dejó
+        if (Math.abs(scroller.scrollLeft - pos) > 2) pos = scroller.scrollLeft;
+        pos += VELOCIDAD * dt;
+        if (pos >= mitad) pos -= mitad;
+        scroller.scrollLeft = pos;
+      } else {
+        pos = scroller.scrollLeft >= mitad ? scroller.scrollLeft - mitad : scroller.scrollLeft;
+        if (scroller.scrollLeft >= mitad) scroller.scrollLeft = pos;
+      }
+      requestAnimationFrame(paso);
+    }
+    requestAnimationFrame(paso);
+  })();
 
   /* ---------- Cuenta regresiva ---------- */
   function pad(n, l) { n = String(Math.floor(n)); while (n.length < l) n = '0' + n; return n; }
@@ -446,4 +499,30 @@
       img.addEventListener('load', function () { clearTimeout(refrescar); refrescar = setTimeout(function () { ScrollTrigger.refresh(); }, 200); });
     });
   }
+})();
+
+/* Regalos: botón "Copiar" (número de Yappy / cuenta bancaria) */
+(function () {
+  function copiar(texto) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(texto);
+    return new Promise(function (ok, mal) {
+      var t = document.createElement('textarea');
+      t.value = texto; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      try { document.execCommand('copy') ? ok() : mal(); } catch (e) { mal(e); }
+      document.body.removeChild(t);
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.reg-copiar');
+    if (!b) return;
+    var antes = b.dataset.texto || (b.dataset.texto = b.textContent);
+    copiar(b.dataset.copiar).then(function () {
+      b.textContent = '¡Copiado!'; b.classList.add('ok');
+    }, function () {
+      b.textContent = 'Mantén presionado el número para copiarlo';
+    });
+    clearTimeout(b._t);
+    b._t = setTimeout(function () { b.textContent = antes; b.classList.remove('ok'); }, 2200);
+  });
 })();

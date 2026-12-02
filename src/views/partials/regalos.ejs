@@ -1,0 +1,32 @@
+<!-- ============ REGALOS (aporte opcional) ============ -->
+<%# Datos en evento.config.js → regalos. Botones "Copiar": ni Yappy ni Banco General permiten abrir la app ya en una cuenta desde un link. %>
+<% const R = evento.regalos; if (R) { %>
+<section class="regalos" id="regalos">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label">Si deseas hacernos un regalo</span>
+      <h2>Un aporte para <em>nuestro nuevo comienzo</em></h2>
+      <p class="reg-texto"><%= R.texto %></p>
+    </div>
+
+    <div class="reg-opciones">
+      <% if (R.yappy) { %>
+      <div class="reg-card">
+        <span class="label">Yappy</span>
+        <p class="reg-dato"><%= R.yappy %></p>
+        <button type="button" class="reg-copiar" data-copiar="<%= R.yappy.replace(/\D/g, '') %>">Copiar número</button>
+      </div>
+      <% } %>
+      <% if (R.banco) { %>
+      <div class="reg-card">
+        <span class="label"><%= R.banco.banco %> · <%= R.banco.tipo %></span>
+        <p class="reg-dato"><%= R.banco.numero %></p>
+        <p class="reg-titular"><%= R.banco.titular %></p>
+        <button type="button" class="reg-copiar" data-copiar="<%= R.banco.numero %>">Copiar cuenta</button>
+      </div>
+      <% } %>
+    </div>
+    <p class="reg-gracias">¡Gracias por tu cariño!</p>
+  </div>
+</section>
+<% } %>

@@ -26,7 +26,7 @@ if (faltan.length && enProduccion) {
 const pool = require('./db');
 const migrar = require('./migrar');
 const { verificarCorreo } = require('./mailer');
-const { baseUrl, evento } = require('./util');
+const { baseUrl, evento, contactoWa, plazoCerrado, existeImagen } = require('./util');
 const invitacionRoutes = require('./routes/invitacion');
 const adminRoutes = require('./routes/admin');
 const registroRoutes = require('./routes/registro');
@@ -49,6 +49,13 @@ app.set('views', path.join(__dirname, 'views'));
 app.locals.baseUrl = baseUrl();
 app.locals.evento = evento();
 app.locals.linkGoogleCalendar = calendario.linkGoogle();
+// Para mostrar un marcador mientras no llegue una foto (lugar, tablero de vestimenta)
+app.locals.existeImagen = existeImagen;
+// Se calcula en cada visita: el formulario se cierra solo al pasar la fecha límite, sin reiniciar
+app.use((req, res, next) => {
+  res.locals.plazoCerrado = plazoCerrado();
+  next();
+});
 
 // Cabeceras de seguridad básicas
 app.use((req, res, next) => {
@@ -113,7 +120,7 @@ app.use('/registro', registroRoutes);
 
 // Página no existe
 app.use((req, res) => {
-  res.status(404).render('no-encontrado', { contacto: process.env.WHATSAPP_CONTACTO || null });
+  res.status(404).render('no-encontrado', { contacto: contactoWa() });
 });
 
 // Atrapa cualquier error que un route handler mande con next(err).
@@ -128,7 +135,7 @@ app.use((err, req, res, next) => {
     titulo: 'Algo falló',
     mensaje: 'Tuvimos un problema guardando o mostrando esto. Inténtalo de nuevo en unos minutos.',
     volver: null,
-    contacto: process.env.WHATSAPP_CONTACTO || null,
+    contacto: contactoWa(),
   });
 });
 

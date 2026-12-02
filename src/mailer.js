@@ -69,6 +69,19 @@ function botonesCalendario(invitado) {
       </p>`;
 }
 
+// Fecha, hora y lugar en un bloque (todos los correos lo usan igual). La hora es la que ven los invitados.
+function detallesHtml(ev) {
+  return `<p style="margin: 18px 0; padding: 14px 16px; background:#F5EEE2; border-left: 3px solid #4A5530;">
+        <b>${escaparHtml(ev.diaSemana)} ${escaparHtml(ev.fechaLarga)} · ${escaparHtml(ev.horaTexto)}</b><br>
+        ${escaparHtml(ev.lugar.nombre)}<br>
+        <span style="color:#54604F;">${escaparHtml(ev.lugar.region)}</span> ·
+        <a href="${ev.lugar.mapa}" style="color:#16332A;">Cómo llegar</a>
+      </p>`;
+}
+const detallesTexto = (ev) => `${ev.diaSemana} ${ev.fechaLarga}, ${ev.horaTexto}\n${ev.lugarCompleto}\nCómo llegar: ${ev.lugar.mapa}`;
+const limiteTexto = (ev) => (ev.fechaLimite ? `Puedes confirmar hasta el ${ev.responderAntes}.` : '');
+const adultosTexto = (ev) => (ev.soloAdultos ? 'Con cariño, la celebración es solo para adultos.' : '');
+
 /**
  * Manda la invitación personalizada a un invitado.
  * @param {{nombre: string, email: string, token: string}} invitado
@@ -83,8 +96,10 @@ async function enviarInvitacion(invitado) {
       <p style="font-style: italic; color:#54604F;">Querida/o ${nombre},</p>
       <h1 style="font-weight: 500;">Nos encantaría contar contigo</h1>
       <p>El ${ev.fechaLarga} nos casamos, y este enlace es solo tuyo: ahí encontrarás todos los detalles y podrás confirmar tu asistencia.</p>
+      ${detallesHtml(ev)}
+      <p>${limiteTexto(ev)} ${adultosTexto(ev)}</p>
       ${boton(link, 'Ver mi invitación')}`,
-    texto: `Querida/o ${invitado.nombre}:\n\nEl ${ev.fechaLarga} nos casamos y nos encantaría contar contigo. En este enlace, que es solo tuyo, encontrarás todos los detalles y podrás confirmar tu asistencia:\n\n${link}\n\nCon cariño, ${ev.novia} y ${ev.novio}`,
+    texto: `Querida/o ${invitado.nombre}:\n\nEl ${ev.fechaLarga} nos casamos y nos encantaría contar contigo.\n\n${detallesTexto(ev)}\n\n${limiteTexto(ev)} ${adultosTexto(ev)}\n\nEn este enlace, que es solo tuyo, encontrarás todos los detalles y podrás confirmar tu asistencia:\n\n${link}\n\nCon cariño, ${ev.novia} y ${ev.novio}`,
   });
 }
 
@@ -92,17 +107,22 @@ async function enviarInvitacion(invitado) {
  * Recordatorio para quien todavía no ha respondido.
  * @param {{nombre: string, email: string, token: string}} invitado
  */
-async function enviarRecordatorio(invitado) {
+async function enviarRecordatorio(invitado, { antesDelCierre = false } = {}) {
   const ev = evento();
   const link = linkDe(invitado);
   await mandar(invitado, {
-    asunto: `Aún esperamos tu respuesta — ${ev.pareja}`,
+    // El de mediados de enero avisa que el plazo está por cerrar
+    asunto: antesDelCierre && ev.fechaLimite
+      ? `Confirma antes del ${ev.responderAntes.replace(/ de \d{4}$/, '')} — ${ev.pareja}`
+      : `Aún esperamos tu respuesta — ${ev.pareja}`,
     html: `
       <p style="font-style: italic; color:#54604F;">Hola ${escaparHtml(invitado.nombre)},</p>
       <h1 style="font-weight: 500;">¿Nos acompañas?</h1>
       <p>Te escribimos porque aún no hemos recibido tu confirmación para nuestra boda. Nos encantaría contar contigo, y necesitamos organizar los últimos detalles con el número de invitados.</p>
+      ${ev.fechaLimite ? `<p><b>${limiteTexto(ev)}</b> Después de esa fecha el formulario se cierra.</p>` : ''}
+      ${detallesHtml(ev)}
       ${boton(link, 'Confirmar ahora')}`,
-    texto: `Hola ${invitado.nombre}:\n\nAún no hemos recibido tu confirmación para nuestra boda del ${ev.fechaLarga}. Nos encantaría contar contigo. Puedes responder aquí:\n\n${link}\n\nCon cariño, ${ev.novia} y ${ev.novio}`,
+    texto: `Hola ${invitado.nombre}:\n\nAún no hemos recibido tu confirmación para nuestra boda del ${ev.fechaLarga}. Nos encantaría contar contigo. ${limiteTexto(ev)}\n\nPuedes responder aquí:\n\n${link}\n\nCon cariño, ${ev.novia} y ${ev.novio}`,
   });
 }
 
@@ -119,9 +139,11 @@ async function enviarRecordatorioFinal(invitado) {
       <p style="font-style: italic; color:#54604F;">Hola ${escaparHtml(invitado.nombre)},</p>
       <h1 style="font-weight: 500;">¡Nos vemos muy pronto!</h1>
       <p>Ya casi es el día. Aquí tienes de nuevo todos los detalles (hora, ubicación y código de vestimenta) para que no se te olvide nada.</p>
+      ${detallesHtml(ev)}
+      <p>${escaparHtml(ev.lugar.estacionamiento)} Código de vestimenta: ${escaparHtml(ev.vestimenta.codigo.split('·').pop().trim())} (sin negro, blanco, crema ni verde).</p>
       ${boton(link, 'Ver detalles otra vez')}
       ${botonesCalendario(invitado)}`,
-    texto: `Hola ${invitado.nombre}:\n\n¡Ya casi es el día! Aquí tienes de nuevo todos los detalles (hora, ubicación y código de vestimenta):\n\n${link}\n\nNos vemos pronto, ${ev.novia} y ${ev.novio}`,
+    texto: `Hola ${invitado.nombre}:\n\n¡Ya casi es el día!\n\n${detallesTexto(ev)}\n\n${ev.lugar.estacionamiento} Código de vestimenta: ${ev.vestimenta.codigo.split('·').pop().trim()} (sin negro, blanco, crema ni verde).\n\nTodos los detalles:\n${link}\n\nNos vemos pronto, ${ev.novia} y ${ev.novio}`,
     conCalendario: true,
   });
 }
@@ -139,10 +161,11 @@ async function enviarConfirmacion(invitado) {
     html: `
       <p style="font-style: italic; color:#54604F;">Hola ${escaparHtml(invitado.nombre)},</p>
       <h1 style="font-weight: 500;">¡Gracias por confirmar!</h1>
-      <p>Ya guardamos tu lugar. Agrega la boda a tu calendario para que tu celular te la recuerde, y si algo cambia puedes actualizar tu respuesta en tu invitación.</p>
+      <p>Ya guardamos tu lugar. Agrega la boda a tu calendario para que tu celular te la recuerde, y si algo cambia puedes actualizar tu respuesta en tu invitación${ev.fechaLimite ? ` hasta el ${ev.responderAntes}` : ''}.</p>
+      ${detallesHtml(ev)}
       ${botonesCalendario(invitado)}
       ${boton(link, 'Ver mi invitación')}`,
-    texto: `Hola ${invitado.nombre}:\n\n¡Gracias por confirmar! Ya guardamos tu lugar para el ${ev.fechaLarga}.\n\nAgrégalo a Google Calendar: ${calendario.linkGoogle({ link })}\n\nTu invitación (por si algo cambia): ${link}\n\nCon cariño, ${ev.novia} y ${ev.novio}`,
+    texto: `Hola ${invitado.nombre}:\n\n¡Gracias por confirmar! Ya guardamos tu lugar.\n\n${detallesTexto(ev)}\n\nAgrégalo a Google Calendar: ${calendario.linkGoogle({ link })}\n\nTu invitación (por si algo cambia): ${link}\n\nCon cariño, ${ev.novia} y ${ev.novio}`,
     conCalendario: true,
   });
 }
@@ -167,4 +190,27 @@ async function enviarAcceso(invitado) {
   });
 }
 
-module.exports = { enviarInvitacion, enviarRecordatorio, enviarRecordatorioFinal, enviarConfirmacion, enviarAcceso, verificarCorreo };
+/**
+ * Aviso a los novios cada vez que alguien responde (solo si NOTIFICAR_RESPUESTAS_A tiene correos).
+ * @param {string[]} destinos
+ * @param {{nombre: string, email: string, estado: string, alergias?: string, mensaje?: string, cancion?: string}} inv
+ */
+async function enviarAvisoPareja(destinos, inv) {
+  const si = inv.estado === 'confirmado';
+  const filas = [
+    ['Correo', inv.email],
+    si && inv.alergias ? ['Alergias', inv.alergias] : null,
+    si && inv.cancion ? ['Canción', inv.cancion] : null,
+    inv.mensaje ? ['Mensaje', inv.mensaje] : null,
+  ].filter(Boolean);
+  await mandar({ email: destinos.join(', ') }, {
+    asunto: `${si ? '✅' : '❌'} ${inv.nombre} ${si ? 'confirmó' : 'no podrá ir'}`,
+    html: `
+      <h1 style="font-weight: 500; font-size: 22px;">${escaparHtml(inv.nombre)} ${si ? 'confirmó que va' : 'avisó que no podrá ir'}</h1>
+      ${filas.map(([k, v]) => `<p style="margin:4px 0;"><b>${k}:</b> ${escaparHtml(v)}</p>`).join('')}
+      <p style="font-size: 13px; color:#54604F; margin-top: 20px;">La lista completa está en el panel: ${baseUrl()}/admin</p>`,
+    texto: `${inv.nombre} ${si ? 'confirmó que va' : 'avisó que no podrá ir'}.\n\n${filas.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\nPanel: ${baseUrl()}/admin`,
+  });
+}
+
+module.exports = { enviarAvisoPareja, enviarInvitacion, enviarRecordatorio, enviarRecordatorioFinal, enviarConfirmacion, enviarAcceso, verificarCorreo };

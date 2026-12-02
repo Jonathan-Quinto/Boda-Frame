@@ -1,0 +1,3 @@
+Foto del lugar.
+- ceremonia.jpg: la foto del montaje de la ceremonia (cuando la tengas). Si existe, se usa esa.
+- summit.jpg / summit-800.jpg: respaldo, jardines del resort (Wikimedia Commons, gailhampshire, CC BY 2.0). Lleva credito visible.

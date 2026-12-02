@@ -95,6 +95,55 @@
     });
   });
 
+  // Importar la lista de invitados (CSV): manda el archivo tal cual y muestra el resumen
+  var formImportar = document.getElementById('form-importar');
+  if (formImportar) {
+    var esc = function (t) { var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; };
+    formImportar.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var archivo = document.getElementById('archivo-csv').files[0];
+      var caja = document.getElementById('importar-resultado');
+      var boton = document.getElementById('btn-importar');
+      if (!archivo) return;
+      boton.disabled = true;
+      boton.textContent = 'Importando…';
+      caja.hidden = false;
+      caja.innerHTML = '<p>Revisando el archivo y los correos…</p>';
+      fetch('/admin/importar', { method: 'POST', headers: { 'Content-Type': 'text/csv' }, body: archivo })
+        .then(function (r) {
+          if (r.status === 401 || r.redirected) { window.location = '/admin/login'; return null; }
+          return r.json().catch(function () { return { error: 'El servidor no respondió bien. Revisa que el archivo pese menos de 2 MB.' }; });
+        })
+        .then(function (d) {
+          if (!d) return;
+          if (!d.ok) { caja.innerHTML = '<p class="importar-error">' + esc(d.error || 'No se pudo importar.') + '</p>'; return; }
+          var html = '<p class="importar-total"><b>' + d.importados.length + '</b> importados · <b>' + d.saltadas.length + '</b> saltados' +
+            (d.aprobados.length ? ' · <b>' + d.aprobados.length + '</b> pre-registros aprobados' : '') + '</p>';
+          html += '<p class="importar-nota">Separador detectado: ' + esc(d.separador) + (d.sinEncabezado ? ' · sin encabezado (se asumió nombre, correo)' : '') + '</p>';
+          var motivos = Object.keys(d.motivos || {});
+          if (motivos.length) {
+            html += '<ul class="importar-motivos">' + motivos.map(function (m) { return '<li>' + esc(m) + ': <b>' + d.motivos[m] + '</b></li>'; }).join('') + '</ul>';
+          }
+          if (d.saltadas.length) {
+            html += '<details open><summary>Filas saltadas (' + d.saltadas.length + ')</summary><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Fila</th><th>Nombre</th><th>Correo</th><th>Motivo</th></tr></thead><tbody>' +
+              d.saltadas.map(function (s) { return '<tr><td>' + s.fila + '</td><td>' + esc(s.nombre || '—') + '</td><td>' + esc(s.email || '—') + '</td><td>' + esc(s.motivo) + '</td></tr>'; }).join('') +
+              '</tbody></table></div></details>';
+          }
+          if (d.importados.length) {
+            html += '<details><summary>Importados y su link (' + d.importados.length + ')</summary><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Nombre</th><th>Correo</th><th>Link</th></tr></thead><tbody>' +
+              d.importados.map(function (s) { return '<tr><td>' + esc(s.nombre) + '</td><td>' + esc(s.email) + '</td><td><code class="importar-link">' + esc(s.link) + '</code></td></tr>'; }).join('') +
+              '</tbody></table></div></details>';
+            html += '<p><button type="button" class="btn btn-ghost" id="btn-recargar" style="padding:8px 16px; font-size:12.5px;">Ver la lista actualizada</button></p>';
+          }
+          caja.innerHTML = html;
+          var recargar = document.getElementById('btn-recargar');
+          if (recargar) recargar.addEventListener('click', function () { window.location.reload(); });
+        })
+        .catch(function () { caja.innerHTML = '<p class="importar-error">No se pudo conectar. Intenta de nuevo.</p>'; })
+        .finally(function () { boton.disabled = false; boton.textContent = 'Importar'; formImportar.reset(); });
+    });
+  }
+
   // Reenviar invitación a una persona
   document.querySelectorAll('.link-reenviar').forEach(function (btn) {
     btn.addEventListener('click', function () {

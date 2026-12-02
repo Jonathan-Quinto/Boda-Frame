@@ -73,3 +73,37 @@
   .link-copy, .link-reenviar, .link-corregir, .chip, .btn-aprobar, .btn-descartar{min-height:40px; font-size:13px;}
   .admin-table{font-size:13.5px;}
 }
+
+/* Importar lista (CSV) */
+.importar-box{margin-bottom:28px;}
+.importar-form{display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:14px;}
+.importar-form input[type=file]{flex:1 1 220px; min-width:0; font-size:13.5px;}
+.importar-ejemplo{font-size:13px; color:var(--ink-soft);}
+.importar-resultado{margin-top:18px; font-size:13.5px;}
+.importar-resultado details{margin-top:12px;}
+.importar-resultado summary{cursor:pointer; font-weight:500;}
+.importar-total{font-size:15px; margin:0 0 4px;}
+.importar-nota{color:var(--ink-soft); margin:0 0 8px;}
+.importar-motivos{margin:6px 0 0; padding-left:18px;}
+.importar-error{color:#7A2E2E;}
+.importar-link{font-size:11.5px; word-break:break-all;}
+.plazo-panel{font-size:13.5px; color:var(--ink-soft); margin:0 0 24px;}
+
+/* Celular: cada invitado como tarjeta (nombre + estado arriba, correo, datos y botones) */
+@media (max-width:700px){
+  #tabla-invitados thead{display:none;}
+  #tabla-invitados, #tabla-invitados tbody{display:block;}
+  #tabla-invitados tr{display:grid; grid-template-columns:1fr auto; gap:4px 12px; padding:14px 16px; border-bottom:1px solid var(--border);}
+  #tabla-invitados tr:last-child{border-bottom:none;}
+  #tabla-invitados tr.is-hidden{display:none;}
+  #tabla-invitados td{padding:0; border:none;}
+  #tabla-invitados .c-nombre{font-weight:500; font-size:15px; align-self:center;}
+  #tabla-invitados .c-estado{grid-column:2; grid-row:1; align-self:center;}
+  #tabla-invitados .c-correo{grid-column:1 / -1; color:var(--ink-soft); word-break:break-all;}
+  #tabla-invitados .c-dato{grid-column:1 / -1; font-size:13px;}
+  #tabla-invitados .c-dato::before{content:attr(data-label) ": "; color:var(--ink-soft);}
+  #tabla-invitados .c-vacio{display:none;}
+  #tabla-invitados .c-accion{grid-row:auto; margin-top:8px;}
+  #tabla-invitados .c-accion button{min-height:40px; padding:0 14px;}
+  .admin-table-wrap:has(#tabla-invitados){overflow-x:visible;}
+}

@@ -1,8 +1,8 @@
 const express = require('express');
 const rateLimit = require('express-rate-limit');
 const pool = require('../db');
-const { fechaBoda } = require('../util');
-const { mandarConfirmacion } = require('../envios');
+const { respuestasCerradas, plazoCerrado, contactoWa, evento } = require('../util');
+const { mandarConfirmacion, avisarPareja } = require('../envios');
 const { recordarDispositivo } = require('../dispositivo');
 
 const router = express.Router();
@@ -25,14 +25,9 @@ const rsvpLimiter = rateLimit({
 
 // Las vistas de error van con el diseño de la boda y un botón para volver.
 function mostrarError(res, status, { titulo, mensaje, volver }) {
-  return res.status(status).render('error', { titulo, mensaje, volver, contacto: process.env.WHATSAPP_CONTACTO || null });
+  return res.status(status).render('error', { titulo, mensaje, volver, contacto: contactoWa() });
 }
 
-// Después del día de la boda ya no se aceptan cambios (el conteo para el catering queda fijo).
-function bodaYaPaso() {
-  const hoy = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Panama' }); // AAAA-MM-DD
-  return hoy > fechaBoda();
-}
 
 // Los tokens son UUID. Validamos el formato ANTES de consultar la base de datos:
 // si llega algo que no es un UUID (link cortado al copiarlo), Postgres daría error
@@ -41,7 +36,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const UUID_AL_INICIO = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 
 function noEncontrada(res) {
-  return res.status(404).render('no-encontrado', { contacto: process.env.WHATSAPP_CONTACTO || null });
+  return res.status(404).render('no-encontrado', { contacto: contactoWa() });
 }
 
 // Revisa el token de la URL. Devuelve el token limpio, o null si ya respondió (redirect / 404).
@@ -86,9 +81,9 @@ router.get('/:token', async (req, res, next) => {
     res.render('invitacion', {
       general: false,
       token,
-      cerrado: bodaYaPaso(),
+      cerrado: respuestasCerradas(),
       invitado: rows[0],
-      contacto: process.env.WHATSAPP_CONTACTO || null,
+      contacto: contactoWa(),
     });
   } catch (err) {
     next(err);
@@ -110,10 +105,13 @@ router.post('/:token', rsvpLimiter, async (req, res, next) => {
         volver: `/invitacion/${token}#rsvp`,
       });
     }
-    if (bodaYaPaso()) {
+    // Después de la fecha límite ya no se aceptan respuestas ni cambios (el conteo queda fijo).
+    if (respuestasCerradas()) {
       return mostrarError(res, 410, {
-        titulo: 'Las respuestas ya cerraron',
-        mensaje: 'La boda ya pasó, así que ya no se pueden cambiar las respuestas. ¡Gracias por acompañarnos!',
+        titulo: 'El plazo para confirmar cerró',
+        mensaje: plazoCerrado()
+          ? `Las confirmaciones se recibieron hasta el ${evento().responderAntes}. Si tienes alguna duda, escríbenos por WhatsApp.`
+          : 'La boda ya pasó, así que ya no se pueden cambiar las respuestas. ¡Gracias por acompañarnos!',
         volver: `/invitacion/${token}`,
       });
     }
@@ -150,6 +148,7 @@ router.post('/:token', rsvpLimiter, async (req, res, next) => {
     if (estado === 'confirmado') {
       mandarConfirmacion(token).catch((err) => console.error('No salió el correo de confirmación:', err.message));
     }
+    avisarPareja(token).catch((err) => console.error('No salió el aviso a los novios:', err.message));
   } catch (err) {
     next(err);
   }
@@ -173,7 +172,7 @@ router.get('/:token/gracias', async (req, res, next) => {
       estado: rows[0].estado,
       invitado: rows[0],
       token,
-      contacto: process.env.WHATSAPP_CONTACTO || null,
+      contacto: contactoWa(),
     });
   } catch (err) {
     next(err);

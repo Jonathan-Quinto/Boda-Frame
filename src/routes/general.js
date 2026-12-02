@@ -9,10 +9,10 @@
 const express = require('express');
 const rateLimit = require('express-rate-limit');
 const pool = require('../db');
-const { fechaBoda } = require('../util');
+const { respuestasCerradas, plazoCerrado, contactoWa, evento } = require('../util');
 const { revisarCorreo } = require('../correo-check');
 const { leerDispositivo, recordarDispositivo, olvidarDispositivo } = require('../dispositivo');
-const { mandarConfirmacion, presupuestoHoy, conCandado, anotarEnvio } = require('../envios');
+const { mandarConfirmacion, avisarPareja, presupuestoHoy, conCandado, anotarEnvio } = require('../envios');
 const { enviarAcceso } = require('../mailer');
 
 const router = express.Router();
@@ -26,16 +26,14 @@ const respuestaLimiter = rateLimit({
   message: 'Demasiados intentos. Espera unos minutos e intenta de nuevo.',
 });
 
-const contacto = () => process.env.WHATSAPP_CONTACTO || null;
+const contacto = () => contactoWa();
 const limpiar = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 const texto = (v, max) => { const t = String(v ?? '').trim().slice(0, max); return t.length ? t : null; };
-const bodaYaPaso = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Panama' }) > fechaBoda();
-
 function mostrarInvitacion(res, { datos = {}, errores = {}, aviso = null, status = 200 } = {}) {
   res.status(status).render('invitacion', {
     general: true,
     token: null,
-    cerrado: bodaYaPaso(),
+    cerrado: respuestasCerradas(),
     invitado: { nombre: '', estado: datos.asistencia === 'si' ? 'confirmado' : datos.asistencia === 'no' ? 'rechazado' : 'pendiente', ...datos },
     datos,
     errores,
@@ -88,9 +86,13 @@ router.post('/', respuestaLimiter, async (req, res, next) => {
     // Campo trampa: invisible para las personas, los bots lo llenan
     if (req.body.sitio_web) return res.redirect(303, '/');
 
-    if (bodaYaPaso()) {
+    if (respuestasCerradas()) {
       return res.status(410).render('error', {
-        titulo: 'Las respuestas ya cerraron', mensaje: 'La boda ya pasó, así que ya no se reciben respuestas. ¡Gracias!', volver: '/', contacto: contacto(),
+        titulo: 'El plazo para confirmar cerró',
+        mensaje: plazoCerrado()
+          ? `Las confirmaciones se recibieron hasta el ${evento().responderAntes}. Si tienes alguna duda, escríbenos por WhatsApp.`
+          : 'La boda ya pasó, así que ya no se reciben respuestas. ¡Gracias!',
+        volver: '/', contacto: contacto(),
       });
     }
 
@@ -164,6 +166,7 @@ router.post('/', respuestaLimiter, async (req, res, next) => {
     if (estado === 'confirmado') {
       mandarConfirmacion(token).catch((err) => console.error('No salió el correo de confirmación:', err.message));
     }
+    avisarPareja(token).catch((err) => console.error('No salió el aviso a los novios:', err.message));
   } catch (err) {
     // Doble clic: dos envíos a la vez con el mismo correo. El primero ya quedó guardado.
     if (err.code === '23505') return res.redirect(303, '/');

@@ -12,3 +12,6 @@ fotos-originales/
 .mcp.json
 *.csv
 !invitados.ejemplo.csv
+
+# Ejemplo de formato para importar invitados (no es la lista real)
+!samples/invitados-ejemplo.csv

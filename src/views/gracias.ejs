@@ -35,7 +35,7 @@
           <div class="gx-fecha">
             <span><%= evento.diaSemana %></span>
             <b><%= evento.fechaCorta %></b>
-            <span><%= evento.ciudad.replace(/^Ciudad de /, '') %></span>
+            <span><%= evento.horaTexto %></span>
           </div>
         <% } else { %>
           <h1 class="gx-titulo" id="gx-titulo">Te vamos a <span class="gx-nombre">extrañar</span></h1>
@@ -96,6 +96,7 @@
   </section>
 
   <%- include('partials/vestimenta') %>
+  <% if (si) { %><%- include('partials/regalos') %><% } %>
   <% } %>
 </main>
 
