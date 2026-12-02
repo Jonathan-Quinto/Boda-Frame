@@ -112,15 +112,17 @@ router.get('/dashboard', requireAdminSession, async (req, res, next) => {
     const { rows } = await pool.query(
       `SELECT id, nombre, email, telefono, token, estado, acompanantes, cupos, alergias, mensaje, cancion,
               aprobado, origen, enviado_en, respondido_en, registrado_en, recordatorios_enviados,
-              correo_invalido_en, correo_error
+              correo_invalido_en, correo_error, correo_verificado_en
        FROM invitados ORDER BY nombre ASC`
     );
 
-    // Pre-registros esperando aprobación (los más recientes primero)
+    // Pre-registros esperando aprobación (los más recientes primero). Solo los que ya
+    // verificaron su correo: los demás todavía no demuestran que el correo es suyo.
     const porAprobar = rows
-      .filter((r) => !r.aprobado)
+      .filter((r) => !r.aprobado && r.correo_verificado_en)
       .sort((a, b) => new Date(b.registrado_en || 0) - new Date(a.registrado_en || 0));
     const aprobados = rows.filter((r) => r.aprobado);
+    const sinVerificar = rows.filter((r) => !r.aprobado && !r.correo_verificado_en).length;
 
     const conteo = aprobados.reduce(
       (acc, r) => {
@@ -151,7 +153,7 @@ router.get('/dashboard', requireAdminSession, async (req, res, next) => {
     const correosInvalidos = aprobados.filter((r) => r.correo_invalido_en).length;
 
     res.render('admin-dashboard', {
-      conteo, totalAcompanantes, totalAsistentes, capacidadMaxima, alergias, invitados, porAprobar, linkRegistro, correosInvalidos,
+      conteo, totalAcompanantes, totalAsistentes, capacidadMaxima, alergias, invitados, porAprobar, sinVerificar, linkRegistro, correosInvalidos,
       linkGeneral: `${baseUrl()}/`,
       responderAntes: evento().responderAntes,
     });
@@ -170,7 +172,7 @@ router.post('/invitados/:id/aprobar', requireAdminSession, mismoOrigen, async (r
     const r = await conCandado(() => aprobar(req.params.id), { esperar: false });
     if (r.ocupado) {
       // Hay un envío en lote corriendo: lo aprobamos sin enviar y el lote (o el de mañana) se la manda.
-      const { rowCount } = await pool.query('UPDATE invitados SET aprobado = true, cupos = 0 WHERE id = $1 AND NOT aprobado', [req.params.id]);
+      const { rowCount } = await pool.query('UPDATE invitados SET aprobado = true, cupos = 0 WHERE id = $1 AND NOT aprobado AND correo_verificado_en IS NOT NULL', [req.params.id]);
       if (rowCount === 0) return res.status(404).json({ error: 'Ya no está pendiente (¿lo aprobó alguien más?)' });
       return res.json({ ok: true, enviada: false, aviso: 'Quedó aprobado. Su invitación sale con el envío que está en curso o con el de mañana.' });
     }
@@ -188,7 +190,7 @@ async function aprobar(id) {
   // Aprobar y reservar el envío en la misma sentencia: el lote masivo ya no puede tomarlo.
   const { rows } = await pool.query(
     `UPDATE invitados SET aprobado = true, cupos = 0, enviado_en = CASE WHEN $2 THEN now() ELSE enviado_en END
-     WHERE id = $1 AND NOT aprobado
+     WHERE id = $1 AND NOT aprobado AND correo_verificado_en IS NOT NULL
      RETURNING id, nombre, email, token`,
     [id, enviarYa]
   );

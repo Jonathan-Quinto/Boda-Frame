@@ -45,6 +45,9 @@
 
     <p class="plazo-panel">Fecha límite para confirmar: <b><%= responderAntes %></b><%= plazoCerrado ? ' · el formulario ya está cerrado' : '' %>.</p>
 
+    <% if (sinVerificar > 0) { %>
+      <p class="plazo-panel"><%= sinVerificar %> pre-registro<%= sinVerificar === 1 ? '' : 's' %> sin verificar el correo todavía (no aparecen en "Por aprobar" hasta que escriban su código).</p>
+    <% } %>
     <% if (porAprobar.length > 0) { %>
       <div class="admin-card pendientes-box" id="por-aprobar">
         <p class="admin-card-title">Por aprobar (<%= porAprobar.length %>)</p>

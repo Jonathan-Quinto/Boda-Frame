@@ -86,12 +86,12 @@ const adultosTexto = (ev) => (ev.soloAdultos ? 'Con cariño, la celebración es 
  * Manda la invitación personalizada a un invitado.
  * @param {{nombre: string, email: string, token: string}} invitado
  */
-async function enviarInvitacion(invitado) {
+async function enviarInvitacion(invitado, { prueba = false } = {}) {
   const ev = evento();
   const link = linkDe(invitado);
   const nombre = escaparHtml(invitado.nombre);
   await mandar(invitado, {
-    asunto: `Nos casamos — ${ev.pareja} 💍`,
+    asunto: `${prueba ? '[Prueba] ' : ''}Nos casamos — ${ev.pareja} 💍`,
     html: `
       <p style="font-style: italic; color:#54604F;">Querida/o ${nombre},</p>
       <h1 style="font-weight: 500;">Nos encantaría contar contigo</h1>
@@ -191,6 +191,28 @@ async function enviarAcceso(invitado) {
 }
 
 /**
+ * Verificación del correo en el pre-registro: código de 6 dígitos + link, los dos vencen.
+ * @param {{nombre: string, email: string}} invitado
+ * @param {{codigo: string, link: string, minutos: number}} v
+ */
+async function enviarVerificacion(invitado, { codigo, link, minutos }) {
+  const ev = evento();
+  const codigoSeparado = `${codigo.slice(0, 3)} ${codigo.slice(3)}`;
+  await mandar(invitado, {
+    asunto: `Tu código de verificación: ${codigo} — ${ev.pareja}`,
+    html: `
+      <p style="font-style: italic; color:#54604F;">Hola ${escaparHtml(invitado.nombre)},</p>
+      <h1 style="font-weight: 500;">Confirma tu correo</h1>
+      <p>Para recibir la invitación a nuestra boda, escribe este código en la página donde te registraste:</p>
+      <p style="font-size: 32px; letter-spacing: 6px; font-weight: bold; margin: 18px 0; color:#16332A;">${codigoSeparado}</p>
+      <p>O, si prefieres, toca este botón:</p>
+      ${boton(link, 'Confirmar mi correo')}
+      <p style="font-size: 13px; color:#54604F;">El código y el botón vencen en ${minutos} minutos. Si no fuiste tú, ignora este correo.</p>`,
+    texto: `Hola ${invitado.nombre}:\n\nPara recibir la invitación a la boda de ${ev.pareja}, escribe este código en la página donde te registraste:\n\n${codigo}\n\nO abre este enlace:\n${link}\n\nEl código y el enlace vencen en ${minutos} minutos. Si no fuiste tú, ignora este correo.\n\n${ev.novia} y ${ev.novio}`,
+  });
+}
+
+/**
  * Aviso a los novios cada vez que alguien responde (solo si NOTIFICAR_RESPUESTAS_A tiene correos).
  * @param {string[]} destinos
  * @param {{nombre: string, email: string, estado: string, alergias?: string, mensaje?: string, cancion?: string}} inv
@@ -213,4 +235,4 @@ async function enviarAvisoPareja(destinos, inv) {
   });
 }
 
-module.exports = { enviarAvisoPareja, enviarInvitacion, enviarRecordatorio, enviarRecordatorioFinal, enviarConfirmacion, enviarAcceso, verificarCorreo };
+module.exports = { enviarAvisoPareja, enviarInvitacion, enviarVerificacion, enviarRecordatorio, enviarRecordatorioFinal, enviarConfirmacion, enviarAcceso, verificarCorreo };

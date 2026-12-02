@@ -23,6 +23,31 @@ const CORRECCIONES = {
   'live.con': 'live.com', 'utp.ac.p': 'utp.ac.pa',
 };
 
+// Correos desechables o temporales (duran minutos): no sirven para mandar invitaciones
+// ni recordatorios. Lista básica de los servicios más usados; no es exhaustiva.
+const DESECHABLES = new Set([
+  'mailinator.com', 'mailinator.net', 'mailinator2.com', 'yopmail.com', 'yopmail.net', 'yopmail.fr',
+  'guerrillamail.com', 'guerrillamail.net', 'guerrillamail.org', 'guerrillamail.biz', 'guerrillamail.de',
+  'guerrillamailblock.com', 'sharklasers.com', 'grr.la', 'pokemail.net', 'spam4.me',
+  '10minutemail.com', '10minutemail.net', '10minutemail.co.uk', '10minemail.com', '20minutemail.com',
+  'temp-mail.org', 'temp-mail.io', 'tempmail.com', 'tempmail.net', 'tempmail.dev', 'tempmailo.com',
+  'tempmail.plus', 'tempr.email', 'tempinbox.com', 'temporary-mail.net', 'tmpmail.org', 'tmpmail.net',
+  'tmail.ws', 'throwawaymail.com', 'trashmail.com', 'trashmail.de', 'trashmail.net', 'trash-mail.com',
+  'getnada.com', 'nada.email', 'getairmail.com', 'maildrop.cc', 'mailnesia.com', 'mailcatch.com',
+  'dispostable.com', 'fakeinbox.com', 'fakemail.net', 'mohmal.com', 'emailondeck.com', 'mintemail.com',
+  'mytemp.email', 'minuteinbox.com', 'burnermail.io', '1secmail.com', '1secmail.net', '1secmail.org',
+  'mail.tm', 'mail.gw', 'moakt.com', 'emailfake.com', 'email-fake.com', 'fakemailgenerator.com',
+  'spamgourmet.com', 'mailpoof.com', 'inboxkitten.com', 'discard.email', 'discardmail.com',
+  'harakirimail.com', 'mailforspam.com', 'mvrht.com', 'byom.de', 'dropmail.me', 'emltmp.com',
+  'cs.email', 'linshiyouxiang.net', 'tempail.com', 'mailtemp.net', 'spambox.us', 'wegwerfmail.de',
+  'einrot.com', 'jetable.org', 'mail-temp.com', 'anonaddy.me', 'mailnull.com', 'meltmail.com',
+]);
+const esDesechable = (dominio) => {
+  const d = String(dominio || '').toLowerCase();
+  // También subdominios (ej. algo.mailinator.com)
+  return [...DESECHABLES].some((x) => d === x || d.endsWith(`.${x}`));
+};
+
 // El DNS puede tardar; si no responde en 4 s, no bloqueamos a la persona.
 function conTiempo(promesa, ms = 4000) {
   return Promise.race([promesa, new Promise((_, no) => setTimeout(() => no(Object.assign(new Error('timeout'), { code: 'ETIMEOUT' })), ms))]);
@@ -64,6 +89,10 @@ async function revisarCorreo(entrada) {
     return { ok: false, email, sugerencia, error: `¿Quisiste decir ${sugerencia}?` };
   }
 
+  if (esDesechable(dominio)) {
+    return { ok: false, email, error: 'Ese es un correo temporal. Usa tu correo de siempre (Gmail, Hotmail, iCloud…).' };
+  }
+
   const recibe = await dominioRecibeCorreo(dominio);
   if (recibe === false) {
     return { ok: false, email, error: `Este correo no existe: el dominio "${dominio}" no recibe correos.` };
@@ -71,4 +100,4 @@ async function revisarCorreo(entrada) {
   return { ok: true, email };
 }
 
-module.exports = { revisarCorreo, dominioRecibeCorreo, CORRECCIONES };
+module.exports = { revisarCorreo, dominioRecibeCorreo, esDesechable, CORRECCIONES, DESECHABLES };

@@ -15,10 +15,39 @@
       <span class="label registro-kicker">¡Listo!</span>
       <h1 class="registro-titulo"><%= corto ? 'Gracias, ' : 'Gracias' %><em><%= corto %></em></h1>
       <p class="registro-texto">
-        Ya tenemos tus datos. Muy pronto te llegará la invitación a
+        Tu correo quedó confirmado. Muy pronto te llegará la invitación a
         <% if (datos.email) { %><b><%= datos.email %></b><% } else { %>tu correo<% } %>.
       </p>
       <p class="registro-nota">Si no la ves en tu bandeja, revisa también <b>Promociones</b> o <b>Spam</b>.</p>
+    <% } else if (estado === 'vencido') { %>
+      <span class="label registro-kicker">Enlace vencido</span>
+      <h1 class="registro-titulo">Este enlace <em>ya no sirve</em></h1>
+      <p class="registro-texto">El enlace venció o ya se usó. Vuelve a abrir el link de registro que te mandaron por WhatsApp y pide un código nuevo.</p>
+    <% } else if (estado === 'verificar') { %>
+      <span class="label registro-kicker">Revisa tu correo</span>
+      <h1 class="registro-titulo">Confirma tu <em>correo</em></h1>
+      <p class="registro-texto">
+        Te enviamos un código de 6 números a <b><%= datos.email %></b>.
+        Escríbelo aquí, o toca el botón del correo. Vence en <%= minutos %> minutos.
+      </p>
+      <% if (aviso) { %><p class="registro-nota" role="status"><%= aviso %></p><% } %>
+      <form method="POST" action="/registro/<%= codigo %>/verificar" class="registro-form" id="verificar-form" novalidate>
+        <input type="hidden" name="email" value="<%= datos.email %>">
+        <input type="hidden" name="nombre" value="<%= datos.nombre || '' %>">
+        <div class="campo">
+          <label class="label" for="codigo_verificacion">Código de verificación</label>
+          <input type="text" id="codigo_verificacion" name="codigo_verificacion" inputmode="numeric" autocomplete="one-time-code"
+                 pattern="[0-9 ]*" maxlength="7" required placeholder="000 000" <%- errores.codigo ? 'aria-invalid="true" aria-describedby="err-codigo"' : '' %>>
+          <%- err('codigo') %>
+        </div>
+        <button type="submit" class="btn-sig registro-btn">Confirmar mi correo</button>
+      </form>
+      <form method="POST" action="/registro/<%= codigo %>/reenviar" class="registro-reenviar">
+        <input type="hidden" name="email" value="<%= datos.email %>">
+        <input type="hidden" name="nombre" value="<%= datos.nombre || '' %>">
+        <p class="registro-nota">¿No te llegó? Revisa Spam o Promociones, o
+          <button type="submit" class="sugerencia-correo">envíame otro código</button>.</p>
+      </form>
     <% } else { %>
       <span class="label registro-kicker">Guarda la fecha</span>
       <h1 class="registro-titulo"><%= evento.novia %> <span class="et">&amp;</span> <%= evento.novio %></h1>
@@ -69,7 +98,7 @@
     <% } %>
   </div>
 </main>
-<script>
+<script nonce="<%= cspNonce %>">
   // Evita enviar dos veces con internet lento
   (function () {
     var f = document.getElementById('registro-form');
