@@ -33,8 +33,8 @@ Todo va en [evento.config.js](evento.config.js), salvo las fotos.
 ## 2. Cuentas y claves
 
 - [x] Git iniciado y primer commit (24/11/2026). Las fotos originales y los `.csv` no se suben.
-- [ ] **GitHub:** crear repo **privado** y subir. Secrets: `ADMIN_URL_RECORDATORIOS`,
-      `ADMIN_URL_RECORDATORIO_FINAL` y `ADMIN_KEY` (los recordatorios corren desde ahí).
+- [ ] **GitHub:** crear repo **privado** y subir. Secrets: `BASE_URL` y `ADMIN_KEY`
+      (los envíos y recordatorios corren desde ahí). Pasos exactos en [DEPLOY.md](DEPLOY.md).
 - [ ] **Cambiar las claves actuales** (`ADMIN_KEY`, `SESSION_SECRET`, contraseña de Supabase):
       `node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"`.
 - [ ] **Resend:** cuenta, dominio verificado (SPF, DKIM, DMARC en verde), `SMTP_PASS` y `SMTP_FROM`.

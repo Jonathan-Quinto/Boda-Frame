@@ -1,3 +1,5 @@
+> **DESACTUALIZADO (02/12/2026):** usa DEPLOY.md (lanzamiento) y CONTENIDO-PENDIENTE.md (datos de la novia).
+
 # Boda RSVP: lo que falta para dejarla lista
 
 > **Para Claude Desktop:** este archivo te lo paso para que me enseñes, paso a paso y en español, a terminar este proyecto. No me lo resumas todo de golpe: ve punto por punto, explícame *por qué* se hace cada cosa, dime exactamente dónde hacer clic o qué comando correr (uso Windows y PowerShell), y espera a que te confirme antes de pasar al siguiente. Si algo tiene riesgo (claves, borrar, publicar), avísame antes.

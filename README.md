@@ -100,8 +100,7 @@ antes de esa fecha no manda nada.
   una aprobación.
 - Si algún correo falla, el workflow sale en rojo y GitHub te avisa.
 
-Secrets del repo: `ADMIN_URL`, `ADMIN_URL_RECORDATORIOS`,
-`ADMIN_URL_RECORDATORIO_FINAL` y `ADMIN_KEY`.
+Secrets del repo: `BASE_URL` (sin "/" al final) y `ADMIN_KEY`. Ver DEPLOY.md.
 
 ## Recordatorios
 

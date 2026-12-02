@@ -37,3 +37,9 @@ Invitación de boda digital con confirmación de asistencia por enlace personal 
 - Sobre y portada: **Carlos & Joseline** (él primero, pedido de Josi); firmas y pie siguen Joseline y Carlos.
 - Vestimenta: 'Vestimenta formal', evitar negro, blanco, crema y verde (reservados para los novios). Texto en `vestimenta.nota`.
 - Nueva sección `partials/regalos.ejs` (config `regalos`: Yappy 6772-0192 + Banco General ahorros) con botones Copiar; también en gracias si confirmó que va. No hay deep link de Yappy/BG a una cuenta.
+
+## Producción (02/12/2026)
+- Pre-registro con verificación de correo (código de 6 dígitos + link, migración 010). Solo los verificados van a "Por aprobar". Correos desechables rechazados (`correo-check.js`).
+- `/health` (con BD), helmet + CSP con nonce (`res.locals.cspNonce` en los 3 scripts en línea: si agregas un `<script>` en línea o un recurso externo, súmalo en `src/index.js`), validación de variables al arrancar (`src/config-check.js`), `render.yaml`, `npm run test-email -- correo`.
+- Workflows: secrets `BASE_URL` y `ADMIN_KEY`. Pasos para el usuario en `DEPLOY.md`; datos de Josi en `CONTENIDO-PENDIENTE.md`.
+- Prueba local de punta a punta: base `boda_rsvp_prueba` (5433) + SMTP falso (smtp-server en el puerto 2525), con variables exportadas para que dotenv no use el .env real.
