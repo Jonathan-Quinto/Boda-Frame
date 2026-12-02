@@ -3,6 +3,9 @@ const express = require('express');
 const session = require('express-session');
 const compression = require('compression');
 const path = require('path');
+const crypto = require('crypto');
+const helmet = require('helmet');
+const { revisarConfig, mostrarRevision } = require('./config-check');
 
 // Si algo truena y nadie lo atrapa, se registra y el proceso se reinicia:
 // seguir corriendo en un estado a medias es peor. El hosting lo vuelve a levantar solo.
@@ -16,12 +19,9 @@ process.on('uncaughtException', (err) => {
 
 const enProduccion = process.env.NODE_ENV === 'production';
 
-// En producción, sin estas claves el sitio no es seguro: mejor no arrancar y avisar claro.
-const faltan = ['DATABASE_URL', 'ADMIN_KEY', 'SESSION_SECRET'].filter((v) => !process.env[v]);
-if (faltan.length && enProduccion) {
-  console.error(`Faltan variables de entorno: ${faltan.join(', ')}. Revisa .env.example.`);
-  process.exit(1);
-}
+// Revisa TODAS las variables antes de arrancar y avisa claro de lo que falte
+// (en producción, si falta algo obligatorio, no arranca). Ver src/config-check.js.
+if (!mostrarRevision(revisarConfig())) process.exit(1);
 
 const pool = require('./db');
 const migrar = require('./migrar');
@@ -57,14 +57,38 @@ app.use((req, res, next) => {
   next();
 });
 
-// Cabeceras de seguridad básicas
+// Cabeceras de seguridad (helmet) con una política de contenido (CSP) a la medida del sitio:
+// solo scripts propios (los 3 en línea llevan un "nonce" distinto en cada visita), fuentes de
+// Google y el mapa de Google Maps. Si agregas algo externo nuevo, hay que sumarlo aquí.
 app.use((req, res, next) => {
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'DENY');
-  res.setHeader('Referrer-Policy', 'same-origin');
-  if (enProduccion) res.setHeader('Strict-Transport-Security', 'max-age=15552000');
+  res.locals.cspNonce = crypto.randomBytes(16).toString('base64');
   next();
 });
+app.use(helmet({
+  contentSecurityPolicy: {
+    useDefaults: false,
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", (req, res) => `'nonce-${res.locals.cspNonce}'`],
+      scriptSrcAttr: ["'none'"],
+      styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+      fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
+      imgSrc: ["'self'", 'data:'],
+      frameSrc: ['https://www.google.com', 'https://maps.google.com'],
+      connectSrc: ["'self'"],
+      formAction: ["'self'"],
+      frameAncestors: ["'none'"],
+      baseUri: ["'self'"],
+      objectSrc: ["'none'"],
+      ...(enProduccion ? { upgradeInsecureRequests: [] } : {}),
+    },
+  },
+  // Las imágenes de vista previa (WhatsApp, Facebook) las piden otros sitios
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
+  crossOriginEmbedderPolicy: false,
+  referrerPolicy: { policy: 'same-origin' },
+  strictTransportSecurity: enProduccion ? { maxAge: 15552000 } : false,
+}));
 
 app.use(compression());
 // Avisos de Resend (rebotes): van ANTES de los lectores de JSON porque la firma
@@ -101,8 +125,27 @@ app.use(session({
   },
 }));
 
-// Para que el hosting sepa si la app está viva (y para "despertarla" antes del envío).
-app.get('/salud', (req, res) => res.json({ ok: true }));
+// Para que el hosting (Render: healthCheckPath) sepa si la app está viva y conectada a la base.
+// Responde 503 si Postgres no contesta en 3 s: Render no manda tráfico a una copia rota.
+// /salud queda como alias (lo usaban los workflows para "despertar" el servidor).
+async function salud(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  const inicio = Date.now();
+  try {
+    await Promise.race([
+      pool.query('SELECT 1'),
+      new Promise((_, no) => setTimeout(() => no(new Error('la base no respondió en 3 s')), 3000)),
+    ]);
+    res.json({ ok: true, db: 'ok', ms: Date.now() - inicio });
+  } catch (err) {
+    console.error('/health: sin conexión con la base de datos:', err.message);
+    res.status(503).json({ ok: false, db: 'error' });
+  }
+}
+app.get('/health', salud);
+// El panel no tiene ícono propio: sin esto el navegador pide /favicon.ico y sale un 404 en la consola
+app.get('/favicon.ico', (req, res) => res.status(204).end());
+app.get('/salud', salud);
 
 // Archivo de calendario como enlace real (no generado en el navegador): así funciona también
 // dentro de WhatsApp, Instagram y en iPhone, donde las descargas hechas con JavaScript fallan.

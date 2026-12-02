@@ -6,7 +6,7 @@ name: Enviar invitaciones
 #    Debe coincidir con ENVIO_INVITACIONES (en el hosting) y con la fecha que le dijiste a los novios.
 # 2) GitHub no garantiza el minuto exacto (puede atrasarse unos minutos en horas pico).
 # 3) Secrets necesarios (Settings → Secrets and variables → Actions):
-#    ADMIN_URL  → ej. https://tu-app.onrender.com/admin/enviar-invitaciones
+#    BASE_URL   → la dirección pública, sin "/" al final (ej. https://tu-dominio.com)
 #    ADMIN_KEY  → el mismo valor que en el hosting
 # 4) Si algún correo falla, el workflow sale en ROJO y GitHub te avisa por correo.
 #    Nadie recibe la invitación dos veces aunque el workflow se repita.
@@ -37,31 +37,31 @@ jobs:
     steps:
       - name: Revisar que los secrets existan
         env:
-          URL: ${{ secrets.ADMIN_URL }}
+          BASE: ${{ secrets.BASE_URL }}
           KEY: ${{ secrets.ADMIN_KEY }}
         run: |
-          if [ -z "$URL" ] || [ -z "$KEY" ]; then
-            echo "::error::Faltan los secrets ADMIN_URL o ADMIN_KEY en Settings → Secrets and variables → Actions."
+          if [ -z "$BASE" ] || [ -z "$KEY" ]; then
+            echo "::error::Faltan los secrets BASE_URL o ADMIN_KEY en Settings → Secrets and variables → Actions."
             exit 1
           fi
 
-      - name: Despertar el servidor (los hosts gratuitos duermen)
+      - name: Despertar el servidor y revisar la base (los hosts gratuitos duermen)
         env:
-          URL: ${{ secrets.ADMIN_URL }}
+          BASE: ${{ secrets.BASE_URL }}
         run: |
-          BASE="${URL%/admin/*}"
-          curl -sS --retry 6 --retry-delay 15 --retry-connrefused --max-time 90 "$BASE/salud" || true
+          BASE="${BASE%/}"
+          curl -sS --retry 6 --retry-delay 15 --retry-connrefused --retry-all-errors --max-time 90 "$BASE/health" || true
 
       - name: Llamar al endpoint de envío
         # --fail-with-body: si el servidor responde con error, el paso falla y muestra el motivo.
         # Solo reintenta si NO hubo conexión: así nunca se dispara dos veces un envío que sí llegó.
         env:
-          URL: ${{ secrets.ADMIN_URL }}
+          BASE: ${{ secrets.BASE_URL }}
           KEY: ${{ secrets.ADMIN_KEY }}
           CONFIRMAR: ${{ github.event.inputs.confirmar }}
         run: |
-          DESTINO="$URL"
-          if [ "$CONFIRMAR" = "ENVIAR" ]; then DESTINO="$URL?forzar=1"; fi
+          DESTINO="${BASE%/}/admin/enviar-invitaciones"
+          if [ "$CONFIRMAR" = "ENVIAR" ]; then DESTINO="$DESTINO?forzar=1"; fi
           curl -sS --fail-with-body \
             --retry 3 --retry-delay 20 --retry-connrefused \
             --connect-timeout 60 --max-time 900 \
