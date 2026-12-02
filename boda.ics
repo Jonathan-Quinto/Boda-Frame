@@ -1,0 +1,33 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//BodaRSVP//ES
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:boda-2027-02-26@jonathan-quinto.github.io
+DTSTAMP:20261202T160019Z
+SUMMARY:Boda de Joseline & Carlos
+DTSTART:20270226T213000Z
+DTEND:20270227T033000Z
+LOCATION:Summit Rainforest & Golf Resort\, Panamá\, Provincia de Panamá
+DESCRIPTION:Ceremonia y recepción: Summit Rainforest & Golf Resort\, 4:30 
+ p.m..\nCómo llegar: https://maps.app.goo.gl/UvUSkrrgipBzU2xV7\nEl hotel c
+ uenta con estacionamientos gratuitos para nuestros invitados.
+URL:https://maps.app.goo.gl/UvUSkrrgipBzU2xV7
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-P7D
+DESCRIPTION:La boda es en una semana: Joseline & Carlos
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-P1D
+DESCRIPTION:La boda es mañana: Joseline & Carlos
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT3H
+DESCRIPTION:La boda empieza en 3 horas: Joseline & Carlos
+END:VALARM
+END:VEVENT
+END:VCALENDAR
